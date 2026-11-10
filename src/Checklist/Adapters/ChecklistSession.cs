@@ -41,6 +41,7 @@ internal sealed class ChecklistSession
 
     private IntPtr _tablesBuilt;
     private string _languageBuilt = "";
+    private IntPtr _mapBuilt;
     private SlicedJob? _copy;
     private GameTables? _copying;
     private Task<string[]>? _writing;
@@ -128,8 +129,8 @@ internal sealed class ChecklistSession
     }
 
     /// <summary>
-    /// Every couple of seconds: a language switch resends the words, and tables the game loaded afresh or a new
-    /// language start the guide again. Read here, not every frame: the language comes back as a new string each time.
+    /// Every couple of seconds: a language switch resends the words, and tables the game loaded afresh, a new language
+    /// or a new text map start the guide again. Nothing is built until the language's text map is loaded. Read here, not every frame: the language comes back as a new string each time.
     /// </summary>
     private void Check()
     {
@@ -149,11 +150,13 @@ internal sealed class ChecklistSession
         if (config == null || !TableCopy.IsLoaded(config)) return;
 
         var tables = config._Config_Item_Dict.Pointer;
+        var map = TableCopy.LanguageMap(config, _isChinese);
 
-        if (tables == _tablesBuilt && language == _languageBuilt) return;
+        if (map == IntPtr.Zero || (tables == _tablesBuilt && language == _languageBuilt && map == _mapBuilt)) return;
 
         _tablesBuilt = tables;
         _languageBuilt = language;
+        _mapBuilt = map;
         _copying = new GameTables();
         _copy = new SlicedJob(TableCopy.Steps(config, _copying, _isChinese));
         _writingStamp = _guide.Begin();

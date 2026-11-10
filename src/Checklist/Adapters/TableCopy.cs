@@ -19,6 +19,18 @@ internal static class TableCopy
     public static bool IsLoaded(ConfigManager config) =>
         config._Config_Item_Dict is { Count: > 0 } && config._Config_Furniture_Dict is { Count: > 0 } && config._Config_ProductionList_Dict is { Count: > 0 };
 
+    /// <summary>
+    /// The game's text map for the language, or zero while it is not loaded. The game loads the English and Chinese maps
+    /// some time after the tables, and a name read before its map is there falls back to the Chinese name in the row.
+    /// </summary>
+    public static IntPtr LanguageMap(ConfigManager config, bool isChinese)
+    {
+        var cache = config._customCache_k__BackingField;
+        var map = isChinese ? cache?._ChineseLanguageMap_k__BackingField : cache?._EnglishLanguageMap_k__BackingField;
+
+        return map is { Count: > 0 } ? map.Pointer : IntPtr.Zero;
+    }
+
     /// <summary>Each step copies one row and yields true; the walk ends when every table is copied.</summary>
     public static IEnumerable<bool> Steps(ConfigManager config, GameTables tables, bool isChinese)
     {
