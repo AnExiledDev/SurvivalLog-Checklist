@@ -51,14 +51,17 @@ public class PlumbingTests
         };
         var engine = new Engine();
 
-        engine.Execute("var got; function lines(tab, stamp, entries) { got = { tab: tab, stamp: stamp, entries: entries }; }");
-        engine.Execute(PageCalls.Lines(4, 9, entries));
+        var names = new Dictionary<int, string> { [2101] = "Rice \"cake\"</script>" };
+
+        engine.Execute("var got; function lines(tab, stamp, entries, names) { got = { tab: tab, stamp: stamp, entries: entries, names: names }; }");
+        engine.Execute(PageCalls.Lines(4, 9, entries, names));
 
         Assert.Equal(4, (int)engine.Evaluate("got.tab").AsNumber());
         Assert.Equal(9, (int)engine.Evaluate("got.stamp").AsNumber());
         Assert.Equal("Buy \"it\"", engine.Evaluate("got.entries['2101'][0]").AsString());
         Assert.Equal("a\\b</script>\nnext", engine.Evaluate("got.entries['2101'][1]").AsString());
         Assert.Equal(0, (int)engine.Evaluate("got.entries['7'].length").AsNumber());
+        Assert.Equal("Rice \"cake\"</script>", engine.Evaluate("got.names['2101']").AsString());
     }
 
     [Fact]

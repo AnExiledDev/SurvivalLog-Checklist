@@ -2,8 +2,9 @@
 // swaps the ??? of a locked entry for its name, shows its icon dimmed instead of blacked out, and lists how to get the
 // entry under the game's hint. Each of the three is a setting, and with all of them off the page is left as it was.
 //
-// The Codex is a Vue page. Its entries (names included, locked or not) sit in the page's state, which the script
-// reads but never writes: it only changes what is drawn. A pass runs when the page changes and at each of the
+// The Codex is a Vue page. Its entries sit in the page's state, which the script reads but never writes: it only
+// changes what is drawn. The game sends a locked entry with an empty name, so the names come from the plugin with
+// each tab's lines. A pass runs when the page changes and at each of the
 // Toolkit's checks, and does nothing when what it drew last still matches.
 (function () {
   if (window.__slchecklist) return;
@@ -27,6 +28,7 @@
 
   var options = { names: false, icons: false, howto: false, stamp: 0, title: 'How to get it' };
   var lines = {};
+  var names = {};
   var asked = {};
   // Goes up whenever the settings or the lines change, so a pass knows what it drew is out of date.
   var version = 0;
@@ -62,11 +64,35 @@
     if (node && node.textContent !== text) node.textContent = text;
   }
 
+  function tabOf(setup) {
+    return setup.state ? setup.state.currentTab : 0;
+  }
+
+  // Asks the plugin for a tab's lines and names, once per tab and guide.
+  function want(tab) {
+    if (lines[tab] || asked[tab] || !(options.stamp > 0)) return;
+
+    asked[tab] = true;
+    send('need|' + tab + '|' + options.stamp);
+  }
+
+  // What a locked entry is called with names on: the plugin's name, or ??? until the tab's names are here.
+  function lockedName(tab, entry) {
+    if (!options.names) return UNKNOWN;
+
+    var ofTab = names[tab];
+
+    return (ofTab && ofTab[entry.sourceId]) || entry.name || UNKNOWN;
+  }
+
   // The grid draws one cell per entry of filteredEntries, in order, with the name as the cell's last child.
   function drawNames(st, setup) {
     var entries = setup.filteredEntries;
+    var tab = tabOf(setup);
 
-    if (st.namesFor === entries && st.namesAt === version && st.grid && st.grid.isConnected) return;
+    if (options.names) want(tab);
+
+    if (st.namesFor === entries && st.namesAt === version && st.namesTab === tab && st.grid && st.grid.isConnected) return;
 
     if (!st.grid || !st.grid.isConnected) st.grid = st.root.querySelector('.grid');
 
@@ -78,11 +104,12 @@
     for (var i = 0; i < cells.length; i++) {
       var entry = entries[i];
 
-      if (!entry.isUnlocked) setText(cells[i].lastElementChild, options.names && entry.name ? entry.name : UNKNOWN);
+      if (!entry.isUnlocked) setText(cells[i].lastElementChild, lockedName(tab, entry));
     }
 
     st.namesFor = entries;
     st.namesAt = version;
+    st.namesTab = tab;
   }
 
   function fillBlock(page, block, list) {
@@ -121,10 +148,7 @@
 
     if (ofTab) return ofTab[entry.sourceId] || null;
 
-    if (!asked[tab] && options.stamp > 0) {
-      asked[tab] = true;
-      send('need|' + tab + '|' + options.stamp);
-    }
+    want(tab);
 
     return null;
   }
@@ -133,7 +157,7 @@
   // list goes inside the hint's element, so the game takes it away with the hint when the selection changes.
   function drawDetail(page, st, setup) {
     var entry = setup.selectedEntry;
-    var tab = setup.state ? setup.state.currentTab : 0;
+    var tab = tabOf(setup);
     var isLocked = !!entry && !entry.isUnlocked;
     var wantsBlock = isLocked && options.howto;
     var hasBlock = !!st.block && st.block.isConnected;
@@ -155,7 +179,7 @@
     // Vue has not drawn the locked panel yet: look again at the next pass.
     if (!hint) return;
 
-    setText(st.root.querySelector('.detail-name.locked'), options.names && entry.name ? entry.name : UNKNOWN);
+    setText(st.root.querySelector('.detail-name.locked'), lockedName(tab, entry));
 
     var list = wantsBlock ? linesFor(tab, entry) : null;
 
@@ -267,6 +291,7 @@
 
       if (next.stamp !== undefined && next.stamp !== options.stamp) {
         lines = {};
+        names = {};
         asked = {};
       }
 
@@ -278,10 +303,11 @@
       refresh();
     },
 
-    lines: function (tab, stamp, entries) {
+    lines: function (tab, stamp, entries, tabNames) {
       if (stamp !== options.stamp || !entries) return;
 
       lines[tab] = entries;
+      names[tab] = tabNames || {};
       version++;
       refresh();
     }

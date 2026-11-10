@@ -62,7 +62,12 @@ public class PageScriptTests
     [Fact]
     public void Names_on_shows_the_name_of_every_locked_entry_and_leaves_unlocked_ones_alone()
     {
-        Run("var codex = openCodex(foods()); codex.select(2103); window.__slchecklist.setup({names:true}); tick();");
+        Run("var codex = openCodex(foods()); codex.select(2103); window.__slchecklist.setup({names:true, stamp:1}); tick();");
+
+        Assert.Equal("???|Crackers|???", Text("codex.names()"));
+        Assert.Equal(new[] { "slmod|checklist|need|0|1" }, Posted());
+
+        Run("window.__slchecklist.lines(0, 1, {}, foodNames()); settle();");
 
         Assert.Equal("Hardtack|Crackers|Rice", Text("codex.names()"));
         Assert.Equal("Rice", Text("codex.detailName()"));
@@ -74,7 +79,8 @@ public class PageScriptTests
     [Fact]
     public void A_name_is_written_as_text_never_as_markup()
     {
-        Run("var codex = openCodex([entry(1, '<b>Bold</b>', false)]); window.__slchecklist.setup({names:true}); tick();");
+        Run("var codex = openCodex([entry(1, '', false)]); window.__slchecklist.setup({names:true, stamp:1}); tick();");
+        Run("window.__slchecklist.lines(0, 1, {}, {'1': '<b>Bold</b>'}); settle();");
 
         Assert.Equal("<b>Bold</b>", Text("codex.names()"));
         Assert.Equal(0, Number("codex.grid.querySelectorAll('b').length"));
@@ -83,7 +89,11 @@ public class PageScriptTests
     [Fact]
     public void Turning_names_off_again_brings_the_question_marks_back()
     {
-        Run("var codex = openCodex(foods()); codex.select(2101); window.__slchecklist.setup({names:true, icons:true}); tick();");
+        Run("var codex = openCodex(foods()); codex.select(2101); window.__slchecklist.setup({names:true, icons:true, stamp:1}); tick();");
+        Run("window.__slchecklist.lines(0, 1, {}, foodNames()); settle();");
+
+        Assert.Equal("Hardtack", Text("codex.detailName()"));
+
         Run("window.__slchecklist.setup({names:false, icons:false}); tick();");
 
         Assert.Equal("???|Crackers|???", Text("codex.names()"));
@@ -105,7 +115,7 @@ public class PageScriptTests
     [Fact]
     public void A_filtered_list_keeps_each_name_on_its_own_entry()
     {
-        Run("var codex = openCodex(foods()); window.__slchecklist.setup({names:true}); tick();");
+        Run("var codex = openCodex(foods()); window.__slchecklist.setup({names:true, stamp:1}); tick(); window.__slchecklist.lines(0, 1, {}, foodNames()); settle();");
         Run("codex.filter(function (e) { return !e.isUnlocked; }); settle();");
 
         Assert.Equal("Hardtack|Rice", Text("codex.names()"));
@@ -127,7 +137,8 @@ public class PageScriptTests
     [Fact]
     public void The_page_redraws_in_the_frame_after_the_game_does_without_waiting_for_a_check()
     {
-        Run("var codex = openCodex(foods()); window.__slchecklist.setup({names:true}); tick();");
+        Run("var codex = openCodex(foods()); window.__slchecklist.setup({names:true, stamp:1}); tick();");
+        Run("window.__slchecklist.lines(1, 1, {}, {'7001': 'Stew', '7002': 'Soup'}); settle();");
         Run("codex.load(1, [entry(7001, 'Stew', false), entry(7002, 'Soup', false)]); flush();");
 
         Assert.Equal("???|???", Text("codex.names()"));
@@ -265,7 +276,7 @@ public class PageScriptTests
     [Fact]
     public void Turning_how_to_get_off_takes_the_list_out()
     {
-        Run(AllOn + "var codex = openCodex(foods()); codex.select(2101); tick(); window.__slchecklist.lines(0, 1, {'2101': ['Buy it']});");
+        Run(AllOn + "var codex = openCodex(foods()); codex.select(2101); tick(); window.__slchecklist.lines(0, 1, {'2101': ['Buy it']}, foodNames());");
         Run("window.__slchecklist.setup({howto:false});");
 
         Assert.Null(_engine.Evaluate("codex.block()").ToObject());
@@ -277,12 +288,12 @@ public class PageScriptTests
     public void The_page_script_works_when_the_toolkit_loads_after_it()
     {
         _engine = Start(isToolkitFirst: false);
-        Run("var codex = openCodex(foods()); window.__slchecklist.setup({names:true}); tick();");
+        Run("var codex = openCodex(foods()); window.__slchecklist.setup({names:true, stamp:1}); tick();");
 
         Assert.Equal("???|Crackers|???", Text("codex.names()"));
 
         _engine.Execute(Resource("ExiledToolkit.api.js"));
-        Run("tick();");
+        Run("tick(); window.__slchecklist.lines(0, 1, {}, foodNames()); settle();");
 
         Assert.Equal("Hardtack|Crackers|Rice", Text("codex.names()"));
     }

@@ -59,7 +59,7 @@ Delete `Checklist.dll` from the `BepInEx\plugins` folder. For a clean slate, als
 
 Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.0 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
 
-If the Codex looks the same as before, make sure at least one of the three settings is `true`. If names and icons show but the list does not, look for `the guide is ready` in the log: the list is put together a few seconds after the game's data loads.
+If the Codex looks the same as before, make sure at least one of the three settings is `true`. If icons show but names or the list do not, look for `the guide is ready` in the log: names and the list are put together a few seconds after the game's data loads.
 
 ## Feedback and bug reports
 

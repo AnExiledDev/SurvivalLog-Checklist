@@ -17,8 +17,8 @@ public static class PageCalls
         ",stamp:" + stamp.ToString(CultureInfo.InvariantCulture) +
         ",title:" + JsText.Literal(Words.Title.Pick(isChinese)) + "})";
 
-    /// <summary>One tab's lines: lines(tab, stamp, {"id":["line", ...], ...}).</summary>
-    public static string Lines(int tab, int stamp, IReadOnlyDictionary<int, IReadOnlyList<string>> entries)
+    /// <summary>One tab's lines and names: lines(tab, stamp, {"id":["line", ...], ...}, {"id":"name", ...}).</summary>
+    public static string Lines(int tab, int stamp, IReadOnlyDictionary<int, IReadOnlyList<string>> entries, IReadOnlyDictionary<int, string> names)
     {
         var text = new StringBuilder(64 + entries.Count * 160);
 
@@ -41,6 +41,17 @@ public static class PageCalls
             }
 
             text.Append(']');
+        }
+
+        text.Append("},{");
+        isFirst = true;
+
+        foreach (var name in names)
+        {
+            if (!isFirst) text.Append(',');
+
+            isFirst = false;
+            text.Append('"').Append(name.Key.ToString(CultureInfo.InvariantCulture)).Append("\":").Append(JsText.Literal(name.Value));
         }
 
         return text.Append("})").ToString();

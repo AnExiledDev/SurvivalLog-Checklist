@@ -365,6 +365,46 @@ public class GuideBuilderTests
         }, Lines(Guide.Decor, 13));
     }
 
+    // The game blanks every locked entry's name before the Codex page sees it, so the guide carries the names the
+    // Codex would show once the entry is unlocked, keyed the way each tab keys its entries.
+    [Fact]
+    public void Every_tab_names_its_entries_the_way_the_codex_does_once_they_are_unlocked()
+    {
+        _tables.Items[Mouse] = Item(Mouse, "Mouse", category: 1, prey: 1);
+        _tables.Plants[22] = new PlantRow(22, "Spinach", true, Array.Empty<int>());
+        _tables.Crafts[310] = new CraftRow(310, "Large Solar Panel", true, Array.Empty<int>(), Array.Empty<int>(), 0, 0);
+        _tables.Items[12291] = Item(12291, "Noodle Bowl", category: 1, inCodex: false);
+        _tables.Dishes[2001] = new DishRow(2001, "Noodles", Array.Empty<int>(), Array.Empty<int>(), 12291, 0, 0);
+        _tables.Dishes[2006] = new DishRow(2006, " ", Array.Empty<int>(), Array.Empty<int>(), 0, 0, 0);
+        _tables.Furniture[204] = new FurnitureRow(204, "Storage Rack", true, new int[5]);
+        _tables.Items[20913] = Item(20913, "Wallpaper: Red Brick");
+        _tables.Styles.Add(new StyleRow(13, 20913, "Can be crafted at a workbench"));
+        _tables.Styles.Add(new StyleRow(14, 0, "From an event"));
+
+        var guide = GuideBuilder.Build(_tables, false);
+
+        Assert.Equal("Bread", guide.Names(Guide.Food)[Bread]);
+        Assert.Equal("Mouse", guide.Names(Guide.Food)[Mouse]);
+        Assert.Equal("Mouse", guide.Names(Guide.Prey)[Mouse]);
+        Assert.Equal("Spinach", guide.Names(Guide.Plant)[22]);
+        Assert.Equal("Large Solar Panel", guide.Names(Guide.Craft)[310]);
+        Assert.Equal("Noodles", guide.Names(Guide.Dish)[2001]);
+        Assert.Equal("Storage Rack", guide.Names(Guide.Furniture)[204]);
+        Assert.Equal("Wallpaper: Red Brick", guide.Names(Guide.Decor)[13]);
+        // A nameless entry sends no name, so the page keeps its ??? instead of showing a blank.
+        Assert.False(guide.Names(Guide.Dish).ContainsKey(2006));
+        Assert.False(guide.Names(Guide.Decor).ContainsKey(14));
+    }
+
+    [Fact]
+    public void A_dish_recipe_with_no_name_of_its_own_is_named_by_its_dish()
+    {
+        _tables.Items[12291] = Item(12291, "Noodle Bowl", category: 1, inCodex: false);
+        _tables.Dishes[2005] = new DishRow(2005, "", Array.Empty<int>(), Array.Empty<int>(), 12291, 0, 0);
+
+        Assert.Equal("Noodle Bowl", GuideBuilder.Build(_tables, false).Names(Guide.Dish)[2005]);
+    }
+
     private static RewardRow Reward(int id, int[]? items = null, int[]? packages = null, int group = 0, int[]? shownCrafts = null, int[]? unlockedCrafts = null, int[]? unlockedDishes = null, string source = "") =>
         new(id, source, items ?? Array.Empty<int>(), packages ?? Array.Empty<int>(), group, shownCrafts ?? Array.Empty<int>(), unlockedCrafts ?? Array.Empty<int>(), unlockedDishes ?? Array.Empty<int>());
 }

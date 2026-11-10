@@ -73,7 +73,7 @@ public class GameDataTests
     {
         if (English == null) return;
 
-        for (var tab = 0; tab < Guide.TabCount; tab++) Assert.True(PageCalls.Lines(tab, 1, English.Tab(tab)).Length < 200_000, $"tab {tab}");
+        for (var tab = 0; tab < Guide.TabCount; tab++) Assert.True(PageCalls.Lines(tab, 1, English.Tab(tab), English.Names(tab)).Length < 200_000, $"tab {tab}");
     }
 
     [Fact]

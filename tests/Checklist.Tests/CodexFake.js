@@ -355,7 +355,22 @@ var HINTS = ['Eat food to obtain this entry', 'Cook food to obtain this entry', 
 // The Codex page in its frame, as the game has it: the Vue app's state on the mount point, and a draw() that brings
 // the page in line with the state the way Vue's patch does. A cell is kept for as long as its entry is listed, and a
 // text is written only when the text Vue wants differs from the one it wrote last, never because the page changed it.
+// The game blanks the name of every locked entry before it sends the list (Reducer_Web_Codex.RefreshGrid).
+function asGameSends(list) {
+  return list.map(function (e) {
+    var sent = {};
+
+    for (var key in e) sent[key] = e[key];
+
+    if (!sent.isUnlocked) sent.name = '';
+
+    return sent;
+  });
+}
+
 function openCodex(entries) {
+  entries = asGameSends(entries);
+
   var frame = document.createElement('iframe');
   var doc = makeDocument(CODEX_URL);
 
@@ -475,7 +490,7 @@ function openCodex(entries) {
     // The player clicks an entry: the game selects it and redraws.
     select: function (id) { setup.state.selectedSourceId = id; draw(); },
     // The game sends a tab's entries: new objects, a new list.
-    load: function (tab, list) { setup.state.currentTab = tab; setup.state.entries = list; setup.filteredEntries = list.slice(); setup.state.selectedSourceId = 0; draw(); },
+    load: function (tab, list) { list = asGameSends(list); setup.state.currentTab = tab; setup.state.entries = list; setup.filteredEntries = list.slice(); setup.state.selectedSourceId = 0; draw(); },
     // The player types in the search box or picks a filter: a new list of the same entries.
     filter: function (keep) { setup.filteredEntries = setup.state.entries.filter(keep); draw(); },
     names: function () { return grid.children.map(function (cell) { return cell.lastElementChild.textContent; }).join('|'); },
@@ -487,6 +502,11 @@ function openCodex(entries) {
 
 function entry(id, name, isUnlocked) {
   return { sourceId: id, name: name, isUnlocked: !!isUnlocked, icon: '../../Res/x' + id + '.png' };
+}
+
+// The names the plugin sends with the Food tab's lines.
+function foodNames() {
+  return { '2101': 'Hardtack', '2102': 'Crackers', '2103': 'Rice' };
 }
 
 // Three entries, the middle one unlocked.

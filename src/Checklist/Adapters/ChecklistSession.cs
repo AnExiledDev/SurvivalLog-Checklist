@@ -11,8 +11,9 @@ using GameCore.HotUpdate;
 namespace Checklist.Adapters;
 
 /// <summary>
-/// Keeps the Codex page told what is on, and builds the "how to get it" lines when that setting is on: the tables are
-/// copied a little each frame, the lines are written on a worker, and a tab's lines go to the page when it asks.
+/// Keeps the Codex page told what is on, and builds the guide (the "how to get it" lines and the names of locked
+/// entries) when either of those settings is on: the tables are copied a little each frame, the guide is written on a
+/// worker, and a tab's lines and names go to the page when it asks.
 /// While every setting is off nothing runs and nothing is put in the page.
 /// </summary>
 internal sealed class ChecklistSession
@@ -98,7 +99,7 @@ internal sealed class ChecklistSession
         switch (command)
         {
             case PageCommand.Need need:
-                if (!_settings.ShowHowTo) break;
+                if (!_settings.NeedsGuide) break;
 
                 if (need.Stamp != _guide.Stamp)
                 {
@@ -141,7 +142,7 @@ internal sealed class ChecklistSession
             _isSetupDue = true;
         }
 
-        if (!_settings.ShowHowTo || _copy != null || _writing != null) return;
+        if (!_settings.NeedsGuide || _copy != null || _writing != null) return;
 
         var config = GameSingleton.Existing<ConfigManager>();
 
@@ -208,7 +209,7 @@ internal sealed class ChecklistSession
         var guide = GuideBuilder.Build(tables, isChinese);
         var calls = new string[Guide.TabCount];
 
-        for (var tab = 0; tab < calls.Length; tab++) calls[tab] = PageCalls.Lines(tab, stamp, guide.Tab(tab));
+        for (var tab = 0; tab < calls.Length; tab++) calls[tab] = PageCalls.Lines(tab, stamp, guide.Tab(tab), guide.Names(tab));
 
         return calls;
     }

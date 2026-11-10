@@ -4,7 +4,10 @@ using ExiledToolkit.Kit;
 
 namespace Checklist.Core;
 
-/// <summary>The "how to get it" lines for every Codex entry, one dictionary per tab keyed by the entry's id on that tab.</summary>
+/// <summary>
+/// The "how to get it" lines and the name of every Codex entry, one dictionary per tab keyed by the entry's id on that
+/// tab. The names are here because the game sends the Codex page an empty name for every locked entry.
+/// </summary>
 public sealed class Guide
 {
     public const int TabCount = 7;
@@ -18,13 +21,28 @@ public sealed class Guide
     public const int Decor = 6;
 
     private readonly Dictionary<int, IReadOnlyList<string>>[] _tabs = new Dictionary<int, IReadOnlyList<string>>[TabCount];
+    private readonly Dictionary<int, string>[] _names = new Dictionary<int, string>[TabCount];
 
     public Guide()
     {
-        for (var tab = 0; tab < TabCount; tab++) _tabs[tab] = new Dictionary<int, IReadOnlyList<string>>();
+        for (var tab = 0; tab < TabCount; tab++)
+        {
+            _tabs[tab] = new Dictionary<int, IReadOnlyList<string>>();
+            _names[tab] = new Dictionary<int, string>();
+        }
     }
 
     public Dictionary<int, IReadOnlyList<string>> Tab(int tab) => _tabs[tab];
+
+    /// <summary>The name the game would show for each entry of a tab once it is unlocked.</summary>
+    public Dictionary<int, string> Names(int tab) => _names[tab];
+
+    public void Add(int tab, int id, string name, IReadOnlyList<string> lines)
+    {
+        _tabs[tab][id] = lines;
+
+        if (!string.IsNullOrWhiteSpace(name)) _names[tab][id] = name;
+    }
 }
 
 /// <summary>
@@ -79,11 +97,11 @@ public sealed class GuideBuilder
         var guide = new Guide();
 
         builder.AddItems(guide);
-        builder.AddDishes(guide.Tab(Guide.Dish));
-        builder.AddPlants(guide.Tab(Guide.Plant));
-        builder.AddCrafts(guide.Tab(Guide.Craft));
-        builder.AddFurniture(guide.Tab(Guide.Furniture));
-        builder.AddDecor(guide.Tab(Guide.Decor));
+        builder.AddDishes(guide);
+        builder.AddPlants(guide);
+        builder.AddCrafts(guide);
+        builder.AddFurniture(guide);
+        builder.AddDecor(guide);
 
         return guide;
     }
@@ -209,13 +227,13 @@ public sealed class GuideBuilder
 
             var done = Finish(lines, Say(Words.NoSource));
 
-            if (isFood) guide.Tab(Guide.Food)[item.Id] = done;
+            if (isFood) guide.Add(Guide.Food, item.Id, item.Name, done);
 
-            if (isPrey) guide.Tab(Guide.Prey)[item.Id] = done;
+            if (isPrey) guide.Add(Guide.Prey, item.Id, item.Name, done);
         }
     }
 
-    private void AddPlants(Dictionary<int, IReadOnlyList<string>> tab)
+    private void AddPlants(Guide guide)
     {
         var seeds = new Dictionary<int, List<ItemRow>>();
 
@@ -251,7 +269,7 @@ public sealed class GuideBuilder
                 AddItemLines(lines, ids, skip: SourceKind.Harvest);
             }
 
-            tab[plant.Id] = Finish(lines, Say(Words.NoSource));
+            guide.Add(Guide.Plant, plant.Id, plant.Name, Finish(lines, Say(Words.NoSource)));
         }
     }
 
@@ -285,7 +303,7 @@ public sealed class GuideBuilder
         return string.Join(Words.ListSeparator, parts);
     }
 
-    private void AddCrafts(Dictionary<int, IReadOnlyList<string>> tab)
+    private void AddCrafts(Guide guide)
     {
         foreach (var craft in _tables.Crafts.Values)
         {
@@ -296,7 +314,7 @@ public sealed class GuideBuilder
             if (craft.Materials.Length > 0) lines.Add(Say(Words.Materials, Counted(craft.Materials)));
 
             AddCraftGates(lines, craft);
-            tab[craft.Id] = Finish(lines, Say(Words.NoSource));
+            guide.Add(Guide.Craft, craft.Id, craft.Name, Finish(lines, Say(Words.NoSource)));
         }
     }
 
@@ -357,7 +375,7 @@ public sealed class GuideBuilder
     /// The Codex lists one entry per dish, under the lowest id of the recipes that make it, and cooking any of them
     /// unlocks it. So an entry gets the ingredients of its first few recipes and the lowest level any of them needs.
     /// </summary>
-    private void AddDishes(Dictionary<int, IReadOnlyList<string>> tab)
+    private void AddDishes(Guide guide)
     {
         var byDish = new Dictionary<int, List<DishRow>>();
         var groups = new List<List<DishRow>>();
@@ -410,7 +428,11 @@ public sealed class GuideBuilder
                 AddCardsAndMilestones(lines, recipe.Id, isCooking: true);
             }
 
-            tab[group[0].Id] = Finish(lines, Say(Words.NoSource));
+            // The game names a dish by its recipe, or by the item it makes when the recipe has no name.
+            var first = group[0];
+            var name = string.IsNullOrWhiteSpace(first.Name) && first.Dish > 0 ? ItemName(first.Dish) : first.Name;
+
+            guide.Add(Guide.Dish, first.Id, name, Finish(lines, Say(Words.NoSource)));
         }
     }
 
@@ -429,7 +451,7 @@ public sealed class GuideBuilder
         return string.Join(Words.ListSeparator, parts);
     }
 
-    private void AddFurniture(Dictionary<int, IReadOnlyList<string>> tab)
+    private void AddFurniture(Guide guide)
     {
         var packages = new Dictionary<int, List<int>>();
 
@@ -452,11 +474,11 @@ public sealed class GuideBuilder
 
             ofFurniture.Sort();
             AddItemLines(lines, ofFurniture, _sources.ShopsSelling(furniture.Id));
-            tab[furniture.Id] = Finish(lines, Say(Words.NoSource));
+            guide.Add(Guide.Furniture, furniture.Id, furniture.Name, Finish(lines, Say(Words.NoSource)));
         }
     }
 
-    private void AddDecor(Dictionary<int, IReadOnlyList<string>> tab)
+    private void AddDecor(Guide guide)
     {
         foreach (var style in _tables.Styles)
         {
@@ -466,7 +488,7 @@ public sealed class GuideBuilder
 
             if (style.Item > 0) AddItemLines(lines, new[] { style.Item });
 
-            tab[style.Id] = Finish(lines, Say(Words.NoSource));
+            guide.Add(Guide.Decor, style.Id, style.Item > 0 ? ItemName(style.Item) : "", Finish(lines, Say(Words.NoSource)));
         }
     }
 }
