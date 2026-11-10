@@ -8,7 +8,7 @@ Makes the Survival Codex show what you have not unlocked yet: the real name and 
 
 - **Names instead of ???** (`ShowLockedNames`): every locked entry shows its real name, in the grid and in the panel on the right.
 - **Icons instead of silhouettes** (`ShowLockedIcons`): every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.
-- **How to get it** (`ShowHowToGet`): click a locked entry and a list under the game's hint says how to get it.
+- **How to get it** (`ShowHowToGet`): click a locked entry and a list under the game's hint says how to get it. With [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer installed, the list ends with an `Open in Field Guide` link to the entry's page.
 - **Read from your game**: the list is put together from the game's data while the game runs, so it matches the version you play, in English or Chinese.
 - **Each one is a switch**: turn on only the ones you want. They apply at once, and turning them all off puts the Codex back exactly as it was.
 
@@ -42,6 +42,7 @@ Checklist adds nothing to your save and does not edit game files. You can remove
 - Survival Log 1.1.20719. Built for this version; a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - **Exiled's Toolkit** 0.19.0 or newer. Checklist does not load without it.
+- Optional: [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer, for the `Open in Field Guide` link.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you turn the settings on in game on its Mods screen, without opening the config file.
 
 ## Install

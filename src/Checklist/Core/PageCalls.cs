@@ -15,7 +15,8 @@ public static class PageCalls
     public static string Setup(Settings settings, bool isChinese, int stamp) =>
         "setup({names:" + Flag(settings.ShowNames) + ",icons:" + Flag(settings.ShowIcons) + ",howto:" + Flag(settings.ShowHowTo) +
         ",stamp:" + stamp.ToString(CultureInfo.InvariantCulture) +
-        ",title:" + JsText.Literal(Words.Title.Pick(isChinese)) + "})";
+        ",title:" + JsText.Literal(Words.Title.Pick(isChinese)) +
+        ",link:" + JsText.Literal(Words.FieldGuideLink.Pick(isChinese)) + "})";
 
     /// <summary>One tab's lines and names: lines(tab, stamp, {"id":["line", ...], ...}, {"id":"name", ...}).</summary>
     public static string Lines(int tab, int stamp, IReadOnlyDictionary<int, IReadOnlyList<string>> entries, IReadOnlyDictionary<int, string> names)

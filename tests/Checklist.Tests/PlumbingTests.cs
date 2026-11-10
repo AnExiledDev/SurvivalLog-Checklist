@@ -37,7 +37,7 @@ public class PlumbingTests
     [Fact]
     public void Setup_carries_every_setting_the_stamp_and_the_title_in_the_games_language()
     {
-        Assert.Equal("setup({names:true,icons:false,howto:true,stamp:3,title:\"How to get it\"})", PageCalls.Setup(new Settings(true, false, true), false, 3));
+        Assert.Equal("setup({names:true,icons:false,howto:true,stamp:3,title:\"How to get it\",link:\"Open in Field Guide\"})", PageCalls.Setup(new Settings(true, false, true), false, 3));
         Assert.Contains("title:\"" + Words.Title.Zh + "\"", PageCalls.Setup(new Settings(false, true, false), true, 0));
     }
 

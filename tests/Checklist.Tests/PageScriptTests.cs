@@ -214,6 +214,55 @@ public class PageScriptTests
         Assert.Equal(1, Number("codex.detail.querySelectorAll('.slck-howto').length"));
     }
 
+    // Field Guide's page API as its page.js exposes it: codexPage(tab, sourceId) gives the page for an entry or null,
+    // show(kind, id) opens it. This one knows every entry but 2103 and records what it was asked to open.
+    private const string FieldGuide =
+        "var shown = []; window.__slfieldguide = { codexPage: function (tab, id) { return id === 2103 ? null : { kind: 'item', id: id }; }," +
+        " show: function (kind, id) { shown.push(kind + '=' + id); } };";
+
+    private const string FoodLines = "window.__slchecklist.lines(0, 1, {'2101': ['Buy before the disaster: Discount Mart'], '2103': ['Harvest: Rice']});";
+
+    private string? LinkText() => _engine.Evaluate("(function (l) { return l ? l.textContent : null; })(codex.detail.querySelector('.slck-howto-link'))").ToObject() as string;
+
+    [Fact]
+    public void With_field_guide_installed_the_list_ends_with_a_link_that_opens_the_entry_there()
+    {
+        Run(FieldGuide + AllOn + "var codex = openCodex(foods()); codex.select(2101); tick();" + FoodLines);
+
+        Assert.Equal("Open in Field Guide", LinkText());
+
+        Run("codex.detail.querySelector('.slck-howto-link').listeners.click[0]({ stopPropagation: function () {} });");
+
+        Assert.Equal("item=2101", Text("shown.join(',')"));
+    }
+
+    [Fact]
+    public void Without_field_guide_or_for_an_entry_it_has_no_page_for_there_is_no_link()
+    {
+        Run(AllOn + "var codex = openCodex(foods()); codex.select(2101); tick();" + FoodLines);
+
+        Assert.Equal("Buy before the disaster: Discount Mart", Text("codex.blockLines()"));
+        Assert.Null(LinkText());
+
+        Run(FieldGuide + "codex.select(2103); settle();");
+
+        Assert.Equal("Harvest: Rice", Text("codex.blockLines()"));
+        Assert.Null(LinkText());
+    }
+
+    [Fact]
+    public void Field_guide_loading_after_the_list_is_drawn_adds_the_link_at_the_next_check()
+    {
+        Run(AllOn + "var codex = openCodex(foods()); codex.select(2101); tick();" + FoodLines);
+
+        Assert.Null(LinkText());
+
+        Run(FieldGuide + "tick();");
+
+        Assert.Equal("Open in Field Guide", LinkText());
+        Assert.Equal(1, Number("codex.detail.querySelectorAll('.slck-howto-link').length"));
+    }
+
     [Fact]
     public void An_unlocked_entry_gets_no_list_and_the_panel_goes_back_to_the_game_layout()
     {

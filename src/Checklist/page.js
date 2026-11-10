@@ -24,9 +24,11 @@
     '.slck-howto-title{color:var(--warm-gold-dim);font-weight:bold;letter-spacing:.5px;margin-bottom:6px}' +
     '.slck-howto-line{position:relative;padding-left:12px;margin-bottom:3px;overflow-wrap:anywhere}' +
     '.slck-howto-line::before{content:"";position:absolute;left:1px;top:.65em;width:4px;height:4px;border-radius:50%;' +
-    'background:var(--warm-gold-dim)}';
+    'background:var(--warm-gold-dim)}' +
+    '.slck-howto-link{margin-top:8px;color:var(--warm-gold);cursor:pointer;text-decoration:underline}' +
+    '.slck-howto-link:hover{color:var(--text-main)}';
 
-  var options = { names: false, icons: false, howto: false, stamp: 0, title: 'How to get it' };
+  var options = { names: false, icons: false, howto: false, stamp: 0, title: 'How to get it', link: 'Open in Field Guide' };
   var lines = {};
   var names = {};
   var asked = {};
@@ -112,7 +114,20 @@
     st.namesTab = tab;
   }
 
-  function fillBlock(page, block, list) {
+  // The Field Guide page for an entry, when Field Guide is installed and the site has one.
+  function guidePage(tab, entry) {
+    var guide = window.__slfieldguide;
+
+    if (!guide || !guide.codexPage || !guide.show) return null;
+
+    try {
+      return guide.codexPage(tab, entry.sourceId);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function fillBlock(page, block, list, link) {
     while (block.firstChild) block.removeChild(block.firstChild);
 
     var title = page.createElement('div');
@@ -128,6 +143,22 @@
       line.textContent = list[i];
       block.appendChild(line);
     }
+
+    if (!link) return;
+
+    var open = page.createElement('div');
+
+    open.className = 'slck-howto-link';
+    open.textContent = options.link;
+    open.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (window.__slfieldguide) window.__slfieldguide.show(link.kind, link.id);
+    });
+    block.appendChild(open);
+  }
+
+  function linkKey(link) {
+    return link ? link.kind + '=' + link.id : '';
   }
 
   function removeBlock(st) {
@@ -161,8 +192,11 @@
     var isLocked = !!entry && !entry.isUnlocked;
     var wantsBlock = isLocked && options.howto;
     var hasBlock = !!st.block && st.block.isConnected;
+    // Field Guide can load after the panel is drawn, so whether there is a link is part of what was drawn.
+    var link = wantsBlock ? guidePage(tab, entry) : null;
 
-    if (st.detailFor === entry && st.detailAt === version && st.detailTab === tab && hasBlock === (wantsBlock && st.hadLines)) return;
+    if (st.detailFor === entry && st.detailAt === version && st.detailTab === tab && hasBlock === (wantsBlock && st.hadLines) &&
+      st.linkKey === linkKey(link)) return;
 
     if (!isLocked) {
       removeBlock(st);
@@ -170,6 +204,7 @@
       st.detailAt = version;
       st.detailTab = tab;
       st.hadLines = false;
+      st.linkKey = '';
 
       return;
     }
@@ -193,7 +228,7 @@
         hint.appendChild(st.block);
       }
 
-      fillBlock(page, st.block, list);
+      fillBlock(page, st.block, list, link);
       st.topped = hint.parentNode;
 
       if (st.topped) setClass(st.topped, 'slck-top', true);
@@ -203,6 +238,7 @@
     st.detailAt = version;
     st.detailTab = tab;
     st.hadLines = !!list;
+    st.linkKey = linkKey(link);
   }
 
   function pass(page, st) {

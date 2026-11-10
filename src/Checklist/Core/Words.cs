@@ -8,6 +8,7 @@ public static class Words
     public const string ListSeparator = ", ";
 
     public static readonly Phrase Title = new("How to get it", "获取方式");
+    public static readonly Phrase FieldGuideLink = new("Open in Field Guide", "在野外指南中打开");
     public static readonly Phrase NoSource = new("The game's data lists no way to get this one.", "游戏数据里没有列出它的获取方式。");
     public static readonly Phrase More = new("{0} and {1} more", "{0} 等，另有 {1} 个");
 
