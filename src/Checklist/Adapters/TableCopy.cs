@@ -9,7 +9,9 @@ namespace Checklist.Adapters;
 
 /// <summary>
 /// Copies the rows the guide is built from out of the game's config tables, a row per step, so the copy can be spread
-/// over frames. Names are read in the language the game shows. Nothing here changes the game.
+/// over frames. Names are read in the language asked for, from that language's own map: the map the game reads for
+/// the language it shows can still hold Chinese when the tables are first loaded, before an English setting is
+/// applied, and nothing would read the names again. Nothing here changes the game.
 /// </summary>
 internal static class TableCopy
 {
@@ -18,15 +20,20 @@ internal static class TableCopy
         config._Config_Item_Dict is { Count: > 0 } && config._Config_Furniture_Dict is { Count: > 0 } && config._Config_ProductionList_Dict is { Count: > 0 };
 
     /// <summary>Each step copies one row and yields true; the walk ends when every table is copied.</summary>
-    public static IEnumerable<bool> Steps(ConfigManager config, GameTables tables)
+    public static IEnumerable<bool> Steps(ConfigManager config, GameTables tables, bool isChinese)
     {
-        string Text(string? key) => GameNames.Translate(config, key) ?? "";
+        var language = isChinese ? LanguageType.Chinese : LanguageType.English;
+
+        string Text(string? key) => GameNames.Translate(config, key, language) ?? "";
+
+        string ItemName(Config_Item row) =>
+            GameNames.Translate(config, row._ItemName_k__BackingField, language) ?? GameNames.NonEmpty(row._ItemName_Local_k__BackingField) ?? GameNames.NonEmpty(row._ItemName_k__BackingField) ?? "";
 
         if (config._Config_Item_Dict is { } items)
         {
             foreach (var row in items.Values)
             {
-                tables.Items[row.ID] = new ItemRow(row.ID, GameNames.ItemName(config, row) ?? "", row.Category, row.InCodex, row.Prey_Rarity, row.Plant, row.TargetFurnitureID, row.CutProductId);
+                tables.Items[row.ID] = new ItemRow(row.ID, ItemName(row), row.Category, row.InCodex, row.Prey_Rarity, row.Plant, row.TargetFurnitureID, row.CutProductId);
 
                 yield return true;
             }

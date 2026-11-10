@@ -155,7 +155,7 @@ internal sealed class ChecklistSession
         _tablesBuilt = tables;
         _languageBuilt = language;
         _copying = new GameTables();
-        _copy = new SlicedJob(TableCopy.Steps(config, _copying));
+        _copy = new SlicedJob(TableCopy.Steps(config, _copying, _isChinese));
         _writingStamp = _guide.Begin();
         _isSetupDue = true;
     }
