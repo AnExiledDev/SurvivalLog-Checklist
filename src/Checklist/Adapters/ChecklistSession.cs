@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using Checklist.Core;
+using ExiledToolkit.Game;
+using ExiledToolkit.Kit;
+using ExiledToolkit.Web;
+using GameCore.HotUpdate;
+
+namespace Checklist.Adapters;
+
+/// <summary>
+/// Keeps the Codex page told what is on, and builds the "how to get it" lines when that setting is on: the tables are
+/// copied a little each frame, the lines are written on a worker, and a tab's lines go to the page when it asks.
+/// While every setting is off nothing runs and nothing is put in the page.
+/// </summary>
+internal sealed class ChecklistSession
+{
+    private const double CheckSeconds = 2;
+    private const double SetupRetrySeconds = 0.5;
+    private const double SliceMilliseconds = 2;
+    private const int MaxReportedFailures = 10;
+
+    private readonly WebPage _page;
+    private readonly PageMailbox _messages;
+    private readonly Action<string> _log;
+    private readonly GuideState _guide = new();
+    private readonly Stopwatch _slice = new();
+    private readonly Func<bool> _isSliceSpent;
+    private readonly HashSet<string> _reportedFailures = new();
+
+    private Settings _settings;
+    private bool _hasPageBeenTold;
+    private bool _isSetupDue;
+    private double _nextSetupAt;
+    private double _nextCheckAt;
+    private string _language = "";
+    private bool _isChinese;
+
+    private IntPtr _tablesBuilt;
+    private string _languageBuilt = "";
+    private SlicedJob? _copy;
+    private GameTables? _copying;
+    private Task<string[]>? _writing;
+    private int _writingStamp;
+
+    public ChecklistSession(WebPage page, PageMailbox messages, Action<string> log)
+    {
+        _page = page;
+        _messages = messages;
+        _log = log;
+        _isSliceSpent = () => _slice.Elapsed.TotalMilliseconds >= SliceMilliseconds;
+    }
+
+    /// <summary>The settings changed. A page that was never told anything is not told that everything is off.</summary>
+    public void Use(Settings settings)
+    {
+        _settings = settings;
+        _isSetupDue = settings.IsAnyOn || _hasPageBeenTold;
+    }
+
+    public void Update()
+    {
+        while (_messages.TryTake(out var message)) Handle(PageCommand.Parse(message));
+
+        if (!_settings.IsAnyOn && !_isSetupDue) return;
+
+        var now = Clock.Now;
+
+        if (_settings.IsAnyOn)
+        {
+            _page.KeepInstalled(now);
+
+            if (now >= _nextCheckAt)
+            {
+                _nextCheckAt = now + CheckSeconds;
+                Check();
+            }
+
+            AdvanceBuild();
+        }
+
+        if (_isSetupDue && now >= _nextSetupAt)
+        {
+            _nextSetupAt = now + SetupRetrySeconds;
+
+            if (_page.Call(PageCalls.Setup(_settings, _isChinese, _guide.Stamp)))
+            {
+                _isSetupDue = false;
+                _hasPageBeenTold = true;
+            }
+        }
+    }
+
+    private void Handle(PageCommand command)
+    {
+        switch (command)
+        {
+            case PageCommand.Need need:
+                if (!_settings.ShowHowTo) break;
+
+                if (need.Stamp != _guide.Stamp)
+                {
+                    _isSetupDue = true;
+
+                    break;
+                }
+
+                Send(_guide.Ask(need.Tab, need.Stamp));
+
+                break;
+            case PageCommand.NoScript:
+                if (_settings.IsAnyOn && _page.Install()) _isSetupDue = true;
+
+                break;
+            case PageCommand.Unknown unknown:
+                Report("unknown message from the page: " + unknown.Text);
+
+                break;
+        }
+    }
+
+    private void Send(string? call)
+    {
+        if (call != null) _page.Call(call);
+    }
+
+    /// <summary>
+    /// Every couple of seconds: a language switch resends the words, and tables the game loaded afresh or a new
+    /// language start the guide again. Read here, not every frame: the language comes back as a new string each time.
+    /// </summary>
+    private void Check()
+    {
+        var language = GameLanguage.Key();
+
+        if (language != _language)
+        {
+            _language = language;
+            _isChinese = GameLanguage.IsChinese();
+            _isSetupDue = true;
+        }
+
+        if (!_settings.ShowHowTo || _copy != null || _writing != null) return;
+
+        var config = GameSingleton.Existing<ConfigManager>();
+
+        if (config == null || !TableCopy.IsLoaded(config)) return;
+
+        var tables = config._Config_Item_Dict.Pointer;
+
+        if (tables == _tablesBuilt && language == _languageBuilt) return;
+
+        _tablesBuilt = tables;
+        _languageBuilt = language;
+        _copying = new GameTables();
+        _copy = new SlicedJob(TableCopy.Steps(config, _copying));
+        _writingStamp = _guide.Begin();
+        _isSetupDue = true;
+    }
+
+    private void AdvanceBuild()
+    {
+        if (_copy != null) AdvanceCopy();
+
+        if (_writing is { IsCompleted: true } writing)
+        {
+            _writing = null;
+
+            if (writing.IsFaulted) Report("could not write the guide: " + writing.Exception?.GetBaseException().Message);
+            else if (_guide.Finish(_writingStamp, writing.Result)) _log("the guide is ready");
+        }
+
+        if (_guide.IsReady) Send(_guide.TakeWaiting());
+    }
+
+    private void AdvanceCopy()
+    {
+        try
+        {
+            _slice.Restart();
+
+            if (!_copy!.Advance(_isSliceSpent)) return;
+        }
+        catch (Exception ex)
+        {
+            // The walk stops if the game swaps a table under it. Forget what was built so the next check starts over.
+            _copy = null;
+            _copying = null;
+            _tablesBuilt = IntPtr.Zero;
+            Report("could not read the game's tables, trying again: " + ex.Message);
+
+            return;
+        }
+
+        var tables = _copying!;
+        var isChinese = _isChinese;
+        var stamp = _writingStamp;
+
+        _copy = null;
+        _copying = null;
+        _writing = Task.Run(() => Write(tables, isChinese, stamp));
+    }
+
+    /// <summary>Pure .NET work on the copied rows, so it runs off the game's thread.</summary>
+    private static string[] Write(GameTables tables, bool isChinese, int stamp)
+    {
+        var guide = GuideBuilder.Build(tables, isChinese);
+        var calls = new string[Guide.TabCount];
+
+        for (var tab = 0; tab < calls.Length; tab++) calls[tab] = PageCalls.Lines(tab, stamp, guide.Tab(tab));
+
+        return calls;
+    }
+
+    private void Report(string message)
+    {
+        if (_reportedFailures.Count < MaxReportedFailures && _reportedFailures.Add(message)) _log(message);
+    }
+}

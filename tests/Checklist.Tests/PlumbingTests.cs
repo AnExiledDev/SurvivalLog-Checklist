@@ -1,0 +1,151 @@
+using Checklist.Core;
+using Jint;
+using Xunit;
+
+namespace Checklist.Tests;
+
+/// <summary>The small parts between the plugin and the page: messages in, calls out, and which guide is current.</summary>
+public class PlumbingTests
+{
+    [Theory]
+    [InlineData("slmod|checklist|need|0|1", 0, 1)]
+    [InlineData("slmod|checklist|need|6|42", 6, 42)]
+    public void A_need_message_names_its_tab_and_the_guide_it_is_for(string message, int tab, int stamp)
+    {
+        Assert.Equal(new PageCommand.Need(tab, stamp), PageCommand.Parse(message));
+    }
+
+    [Theory]
+    [InlineData("slmod|checklist|need|7|1")]
+    [InlineData("slmod|checklist|need|-1|1")]
+    [InlineData("slmod|checklist|need|1")]
+    [InlineData("slmod|checklist|need|a|1")]
+    [InlineData("slmod|checklist|open")]
+    [InlineData("slmod|other|need|0|1")]
+    [InlineData(null)]
+    public void Anything_else_is_unknown(string? message)
+    {
+        Assert.IsType<PageCommand.Unknown>(PageCommand.Parse(message));
+    }
+
+    [Fact]
+    public void The_page_saying_it_has_no_script_is_its_own_message()
+    {
+        Assert.IsType<PageCommand.NoScript>(PageCommand.Parse("slmod|checklist|noscript"));
+    }
+
+    [Fact]
+    public void Setup_carries_every_setting_the_stamp_and_the_title_in_the_games_language()
+    {
+        Assert.Equal("setup({names:true,icons:false,howto:true,stamp:3,title:\"How to get it\"})", PageCalls.Setup(new Settings(true, false, true), false, 3));
+        Assert.Contains("title:\"" + Words.Title.Zh + "\"", PageCalls.Setup(new Settings(false, true, false), true, 0));
+    }
+
+    [Fact]
+    public void A_tabs_lines_reach_the_page_as_they_were_written_whatever_characters_they_hold()
+    {
+        var entries = new Dictionary<int, IReadOnlyList<string>>
+        {
+            [2101] = new[] { "Buy \"it\"", "a\\b</script>\nnext" },
+            [7] = Array.Empty<string>(),
+        };
+        var engine = new Engine();
+
+        engine.Execute("var got; function lines(tab, stamp, entries) { got = { tab: tab, stamp: stamp, entries: entries }; }");
+        engine.Execute(PageCalls.Lines(4, 9, entries));
+
+        Assert.Equal(4, (int)engine.Evaluate("got.tab").AsNumber());
+        Assert.Equal(9, (int)engine.Evaluate("got.stamp").AsNumber());
+        Assert.Equal("Buy \"it\"", engine.Evaluate("got.entries['2101'][0]").AsString());
+        Assert.Equal("a\\b</script>\nnext", engine.Evaluate("got.entries['2101'][1]").AsString());
+        Assert.Equal(0, (int)engine.Evaluate("got.entries['7'].length").AsNumber());
+    }
+
+    [Fact]
+    public void A_tab_asked_for_while_the_guide_is_being_built_is_sent_once_it_is_ready()
+    {
+        var state = new GuideState();
+        var stamp = state.Begin();
+
+        Assert.Null(state.Ask(2, stamp));
+        Assert.Null(state.TakeWaiting());
+        Assert.True(state.Finish(stamp, Calls("a")));
+        Assert.Equal("a2", state.TakeWaiting());
+        Assert.Null(state.TakeWaiting());
+        Assert.Equal("a5", state.Ask(5, stamp));
+        Assert.Null(state.TakeWaiting());
+    }
+
+    [Fact]
+    public void A_request_for_an_older_guide_gets_nothing_and_is_not_kept()
+    {
+        var state = new GuideState();
+        var old = state.Begin();
+
+        state.Finish(old, Calls("old"));
+
+        var current = state.Begin();
+
+        Assert.False(state.IsReady);
+        Assert.Null(state.Ask(1, old));
+        Assert.True(state.Finish(current, Calls("new")));
+        Assert.Null(state.TakeWaiting());
+        Assert.Equal("new1", state.Ask(1, current));
+    }
+
+    [Fact]
+    public void A_build_that_finishes_after_a_newer_one_started_is_thrown_away()
+    {
+        var state = new GuideState();
+        var old = state.Begin();
+
+        state.Ask(0, old);
+
+        var current = state.Begin();
+
+        Assert.False(state.Finish(old, Calls("old")));
+        Assert.False(state.IsReady);
+        Assert.True(state.Finish(current, Calls("new")));
+        Assert.Null(state.TakeWaiting());
+    }
+
+    [Fact]
+    public void Nothing_is_on_until_a_setting_is()
+    {
+        Assert.False(default(Settings).IsAnyOn);
+        Assert.True(new Settings(false, false, true).IsAnyOn);
+        Assert.True(new Settings(false, true, false).IsAnyOn);
+        Assert.True(new Settings(true, false, false).IsAnyOn);
+    }
+
+    [Theory]
+    [InlineData("Production", "305;337", false, new[] { 305, 337 })]
+    [InlineData("Cooking", "2007", true, new[] { 2007 })]
+    [InlineData("production", " 305 ; x ; 0 ;337", false, new[] { 305, 337 })]
+    public void A_card_reads_which_recipes_it_unlocks_and_of_which_kind(string kind, string recipes, bool isCooking, int[] ids)
+    {
+        var card = CardUnlock.Read("Large Item Storage", kind, recipes);
+
+        Assert.NotNull(card);
+        Assert.Equal(isCooking, card!.IsCooking);
+        Assert.Equal(ids, card.Recipes);
+    }
+
+    [Theory]
+    [InlineData("Brewing", "5")]
+    [InlineData("Production", "")]
+    [InlineData("Production", null)]
+    [InlineData(null, "5")]
+    public void A_card_that_unlocks_nothing_the_guide_knows_is_skipped(string? kind, string? recipes)
+    {
+        Assert.Null(CardUnlock.Read("Card", kind, recipes));
+    }
+
+    [Fact]
+    public void A_card_with_no_name_is_skipped()
+    {
+        Assert.Null(CardUnlock.Read(" ", "Production", "5"));
+    }
+
+    private static string[] Calls(string prefix) => Enumerable.Range(0, Guide.TabCount).Select(tab => prefix + tab).ToArray();
+}

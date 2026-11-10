@@ -1,0 +1,44 @@
+using System;
+using System.Globalization;
+
+namespace Checklist.Core;
+
+/// <summary>
+/// A message from page.js, sent as "slmod|checklist|&lt;verb&gt;[|&lt;value&gt;]": the Codex is showing a tab the page has
+/// no lines for, or the page saying the script is missing.
+/// </summary>
+public abstract record PageCommand
+{
+    public const string Prefix = "slmod|checklist|";
+
+    private PageCommand()
+    {
+    }
+
+    /// <summary>The page wants the lines of one tab, 0 (Food) to 6 (Decor), for the guide with this stamp.</summary>
+    public sealed record Need(int Tab, int Stamp) : PageCommand;
+
+    public sealed record NoScript : PageCommand;
+
+    public sealed record Unknown(string Text) : PageCommand;
+
+    public static PageCommand Parse(string? message)
+    {
+        if (message == null || !message.StartsWith(Prefix, StringComparison.Ordinal)) return new Unknown(message ?? "");
+
+        var body = message.Substring(Prefix.Length);
+
+        if (body == "noscript") return new NoScript();
+
+        var parts = body.Split('|');
+
+        if (parts.Length == 3 && parts[0] == "need" && TryNumber(parts[1], out var tab) && TryNumber(parts[2], out var stamp) && tab >= 0 && tab < Guide.TabCount)
+        {
+            return new Need(tab, stamp);
+        }
+
+        return new Unknown(body);
+    }
+
+    private static bool TryNumber(string text, out int number) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
+}

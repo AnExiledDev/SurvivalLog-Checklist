@@ -1,0 +1,294 @@
+// Checklist's web half. Runs in Root.html, the document every game page iframe sits in. On the Survival Codex page it
+// swaps the ??? of a locked entry for its name, shows its icon dimmed instead of blacked out, and lists how to get the
+// entry under the game's hint. Each of the three is a setting, and with all of them off the page is left as it was.
+//
+// The Codex is a Vue page. Its entries (names included, locked or not) sit in the page's state, which the script
+// reads but never writes: it only changes what is drawn. A pass runs when the page changes and at each of the
+// Toolkit's checks, and does nothing when what it drew last still matches.
+(function () {
+  if (window.__slchecklist) return;
+
+  var PREFIX = 'slmod|checklist|';
+  var CODEX_PAGE = /Codex\.html/;
+  var UNKNOWN = '???';
+  var CSS =
+    '.slck-icons .entry.locked .entry-icon img{filter:grayscale(1) opacity(.55)}' +
+    '.slck-icons .entry.locked:hover .entry-icon img{filter:grayscale(1) opacity(.75)}' +
+    '.slck-icons .entry.selected.locked .entry-icon img{filter:grayscale(.5) opacity(.9) drop-shadow(0 0 8px rgba(251,176,52,.45))}' +
+    '.slck-icons .detail-icon-wrap.locked img{filter:grayscale(.5) opacity(.85)}' +
+    '.slck-names .entry.locked .entry-name{font-size:11px}' +
+    '.detail-content.slck-top{justify-content:flex-start}' +
+    '.slck-howto{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(251,176,52,.3);text-align:left;' +
+    'color:var(--text-dim);font-size:12px;line-height:1.6}' +
+    '.slck-howto-title{color:var(--warm-gold-dim);font-weight:bold;letter-spacing:.5px;margin-bottom:6px}' +
+    '.slck-howto-line{position:relative;padding-left:12px;margin-bottom:3px;overflow-wrap:anywhere}' +
+    '.slck-howto-line::before{content:"";position:absolute;left:1px;top:.65em;width:4px;height:4px;border-radius:50%;' +
+    'background:var(--warm-gold-dim)}';
+
+  var options = { names: false, icons: false, howto: false, stamp: 0, title: 'How to get it' };
+  var lines = {};
+  var asked = {};
+  // Goes up whenever the settings or the lines change, so a pass knows what it drew is out of date.
+  var version = 0;
+  var etk = null;
+  var watch = null;
+
+  function isOn() {
+    return options.names || options.icons || options.howto;
+  }
+
+  function send(text) {
+    if (etk) etk.send(PREFIX, text);
+  }
+
+  // In the production build the root vnode and its component stay on the mount point, and setupState is what the
+  // page's setup() returned: state, filteredEntries, selectedEntry.
+  function setupOf(page) {
+    try {
+      var app = page.getElementById('app');
+      var component = app && app._vnode && app._vnode.component;
+
+      return component && component.setupState ? component.setupState : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setClass(node, name, isWanted) {
+    if (node.classList.contains(name) !== isWanted) node.classList.toggle(name, isWanted);
+  }
+
+  function setText(node, text) {
+    if (node && node.textContent !== text) node.textContent = text;
+  }
+
+  // The grid draws one cell per entry of filteredEntries, in order, with the name as the cell's last child.
+  function drawNames(st, setup) {
+    var entries = setup.filteredEntries;
+
+    if (st.namesFor === entries && st.namesAt === version && st.grid && st.grid.isConnected) return;
+
+    if (!st.grid || !st.grid.isConnected) st.grid = st.root.querySelector('.grid');
+
+    var cells = st.grid ? st.grid.children : null;
+
+    // Vue has not drawn this list yet (or the list is empty): look again at the next pass.
+    if (!cells || !entries || cells.length !== entries.length) return;
+
+    for (var i = 0; i < cells.length; i++) {
+      var entry = entries[i];
+
+      if (!entry.isUnlocked) setText(cells[i].lastElementChild, options.names && entry.name ? entry.name : UNKNOWN);
+    }
+
+    st.namesFor = entries;
+    st.namesAt = version;
+  }
+
+  function fillBlock(page, block, list) {
+    while (block.firstChild) block.removeChild(block.firstChild);
+
+    var title = page.createElement('div');
+
+    title.className = 'slck-howto-title';
+    title.textContent = options.title;
+    block.appendChild(title);
+
+    for (var i = 0; i < list.length; i++) {
+      var line = page.createElement('div');
+
+      line.className = 'slck-howto-line';
+      line.textContent = list[i];
+      block.appendChild(line);
+    }
+  }
+
+  function removeBlock(st) {
+    if (st.block && st.block.parentNode) st.block.parentNode.removeChild(st.block);
+
+    st.block = null;
+
+    if (st.topped) {
+      if (st.topped.isConnected) setClass(st.topped, 'slck-top', false);
+
+      st.topped = null;
+    }
+  }
+
+  // The lines for the selected entry, or null while they are not here yet (they are then asked for, once per tab).
+  function linesFor(tab, entry) {
+    var ofTab = lines[tab];
+
+    if (ofTab) return ofTab[entry.sourceId] || null;
+
+    if (!asked[tab] && options.stamp > 0) {
+      asked[tab] = true;
+      send('need|' + tab + '|' + options.stamp);
+    }
+
+    return null;
+  }
+
+  // The right-hand panel. For a locked entry the game draws ??? and one hint; the name goes over the ??? and the
+  // list goes inside the hint's element, so the game takes it away with the hint when the selection changes.
+  function drawDetail(page, st, setup) {
+    var entry = setup.selectedEntry;
+    var tab = setup.state ? setup.state.currentTab : 0;
+    var isLocked = !!entry && !entry.isUnlocked;
+    var wantsBlock = isLocked && options.howto;
+    var hasBlock = !!st.block && st.block.isConnected;
+
+    if (st.detailFor === entry && st.detailAt === version && st.detailTab === tab && hasBlock === (wantsBlock && st.hadLines)) return;
+
+    if (!isLocked) {
+      removeBlock(st);
+      st.detailFor = entry;
+      st.detailAt = version;
+      st.detailTab = tab;
+      st.hadLines = false;
+
+      return;
+    }
+
+    var hint = st.root.querySelector('.detail-locked-hint');
+
+    // Vue has not drawn the locked panel yet: look again at the next pass.
+    if (!hint) return;
+
+    setText(st.root.querySelector('.detail-name.locked'), options.names && entry.name ? entry.name : UNKNOWN);
+
+    var list = wantsBlock ? linesFor(tab, entry) : null;
+
+    if (!list) {
+      removeBlock(st);
+    } else {
+      if (!hasBlock || st.block.parentNode !== hint) {
+        removeBlock(st);
+        st.block = page.createElement('div');
+        st.block.className = 'slck-howto';
+        hint.appendChild(st.block);
+      }
+
+      fillBlock(page, st.block, list);
+      st.topped = hint.parentNode;
+
+      if (st.topped) setClass(st.topped, 'slck-top', true);
+    }
+
+    st.detailFor = entry;
+    st.detailAt = version;
+    st.detailTab = tab;
+    st.hadLines = !!list;
+  }
+
+  function pass(page, st) {
+    st.pending = false;
+
+    if (!st.root || !st.root.isConnected) st.root = page.querySelector('.codex-root');
+
+    if (!st.setup) st.setup = setupOf(page);
+
+    if (!st.root || !st.setup) return;
+
+    etk.addStyle(page, 'slck-style', CSS);
+    setClass(st.root, 'slck-icons', options.icons);
+    setClass(st.root, 'slck-names', options.names);
+    drawNames(st, st.setup);
+    drawDetail(page, st, st.setup);
+
+    // What the pass wrote is not news to it.
+    if (st.observer) st.observer.takeRecords();
+  }
+
+  // The game redraws the grid and the panel on its own; one pass a frame follows it, however many changes came.
+  function observe(page, st) {
+    var view = page.defaultView;
+
+    if (st.observer || !st.root || !view || !view.MutationObserver) return;
+
+    st.observer = new view.MutationObserver(function () {
+      if (st.pending) return;
+
+      st.pending = true;
+      (view.requestAnimationFrame || view.setTimeout).call(view, function () {
+        if (page.__slck === st) pass(page, st);
+      });
+    });
+    // Picking another locked entry only moves the game's selected class: no node comes or goes.
+    st.observer.observe(st.root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Every setting is off: put the page back the way the game draws it and forget it.
+  function restore(page, st) {
+    if (st.observer) st.observer.disconnect();
+
+    if (st.root && st.root.isConnected && st.setup) {
+      st.namesFor = null;
+      st.detailFor = undefined;
+      drawNames(st, st.setup);
+      drawDetail(page, st, st.setup);
+      setClass(st.root, 'slck-icons', false);
+      setClass(st.root, 'slck-names', false);
+    }
+
+    removeBlock(st);
+    page.__slck = null;
+  }
+
+  // Asked at every check. A closed Codex costs one style read; an open one whose drawing still matches costs a few
+  // comparisons and no search.
+  function check(page, frame) {
+    var st = page.__slck;
+
+    if (!isOn()) {
+      if (st) restore(page, st);
+
+      return true;
+    }
+
+    if (frame.style.display === 'none') return true;
+
+    if (!st) st = page.__slck = { detailFor: undefined };
+
+    pass(page, st);
+    observe(page, st);
+
+    return true;
+  }
+
+  function refresh() {
+    if (watch) watch.refresh();
+  }
+
+  // Set at once, not when the Toolkit is ready: the plugin's probe looks for it, and its settings can come first.
+  window.__slchecklist = {
+    setup: function (next) {
+      if (!next) return;
+
+      if (next.stamp !== undefined && next.stamp !== options.stamp) {
+        lines = {};
+        asked = {};
+      }
+
+      for (var key in options) {
+        if (next[key] !== undefined) options[key] = next[key];
+      }
+
+      version++;
+      refresh();
+    },
+
+    lines: function (tab, stamp, entries) {
+      if (stamp !== options.stamp || !entries) return;
+
+      lines[tab] = entries;
+      version++;
+      refresh();
+    }
+  };
+
+  (window.ExiledToolkitReady = window.ExiledToolkitReady || []).push(function (toolkit) {
+    etk = toolkit;
+    watch = etk.watchPages(CODEX_PAGE, check, { everyCheck: true });
+  });
+})();

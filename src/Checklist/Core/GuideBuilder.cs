@@ -1,0 +1,472 @@
+using System;
+using System.Collections.Generic;
+using ExiledToolkit.Kit;
+
+namespace Checklist.Core;
+
+/// <summary>The "how to get it" lines for every Codex entry, one dictionary per tab keyed by the entry's id on that tab.</summary>
+public sealed class Guide
+{
+    public const int TabCount = 7;
+
+    public const int Food = 0;
+    public const int Dish = 1;
+    public const int Plant = 2;
+    public const int Prey = 3;
+    public const int Craft = 4;
+    public const int Furniture = 5;
+    public const int Decor = 6;
+
+    private readonly Dictionary<int, IReadOnlyList<string>>[] _tabs = new Dictionary<int, IReadOnlyList<string>>[TabCount];
+
+    public Guide()
+    {
+        for (var tab = 0; tab < TabCount; tab++) _tabs[tab] = new Dictionary<int, IReadOnlyList<string>>();
+    }
+
+    public Dictionary<int, IReadOnlyList<string>> Tab(int tab) => _tabs[tab];
+}
+
+/// <summary>
+/// Writes the guide from the tables. Every line is a way the tables give to get the thing; an entry the tables say
+/// nothing about gets one line that says so.
+/// </summary>
+public sealed class GuideBuilder
+{
+    /// <summary>How many places, events or traps one line names before it says how many more there are.</summary>
+    public const int MaxNames = 4;
+
+    private const int FoodCategory = 1;
+    private const int MaxCraftsNamed = 2;
+    private const int MaxDishRecipes = 3;
+    private const int MilestoneUnlocksDish = 1;
+    private const int MilestoneUnlocksCraft = 2;
+
+    private static readonly SourceKind[] Kinds = (SourceKind[])Enum.GetValues(typeof(SourceKind));
+
+    private readonly GameTables _tables;
+    private readonly SourceIndex _sources;
+    private readonly bool _isChinese;
+    private readonly Dictionary<int, NameSet> _craftUnlockEvents = new();
+    private readonly Dictionary<int, NameSet> _craftShowEvents = new();
+    private readonly Dictionary<int, NameSet> _dishUnlockEvents = new();
+
+    private GuideBuilder(GameTables tables, bool isChinese)
+    {
+        _tables = tables;
+        _isChinese = isChinese;
+        _sources = SourceIndex.Build(tables);
+
+        var events = new SourceIndex.RewardEvents(tables);
+
+        foreach (var reward in tables.Rewards.Values)
+        {
+            if (reward.UnlockedCrafts.Length + reward.ShownCrafts.Length + reward.UnlockedDishes.Length == 0) continue;
+
+            var names = events.Of(reward);
+
+            if (names == null) continue;
+
+            Note(_craftUnlockEvents, reward.UnlockedCrafts, names);
+            Note(_craftShowEvents, reward.ShownCrafts, names);
+            Note(_dishUnlockEvents, reward.UnlockedDishes, names);
+        }
+    }
+
+    public static Guide Build(GameTables tables, bool isChinese)
+    {
+        var builder = new GuideBuilder(tables, isChinese);
+        var guide = new Guide();
+
+        builder.AddItems(guide);
+        builder.AddDishes(guide.Tab(Guide.Dish));
+        builder.AddPlants(guide.Tab(Guide.Plant));
+        builder.AddCrafts(guide.Tab(Guide.Craft));
+        builder.AddFurniture(guide.Tab(Guide.Furniture));
+        builder.AddDecor(guide.Tab(Guide.Decor));
+
+        return guide;
+    }
+
+    private static void Note(Dictionary<int, NameSet> byRecipe, int[] recipes, NameSet names)
+    {
+        foreach (var recipe in recipes)
+        {
+            if (!byRecipe.TryGetValue(recipe, out var known)) byRecipe[recipe] = known = new NameSet();
+
+            known.AddAll(names);
+        }
+    }
+
+    private string Say(Phrase phrase, params object[] args) => phrase.Say(_isChinese, args);
+
+    /// <summary>"A, B, C, D and 3 more": the first few names, then how many are left.</summary>
+    private string List(IReadOnlyList<string> names)
+    {
+        var shown = Math.Min(names.Count, MaxNames);
+        var text = string.Join(Words.ListSeparator, Take(names, shown));
+
+        return names.Count > shown ? Say(Words.More, text, names.Count - shown) : text;
+    }
+
+    private static IEnumerable<string> Take(IReadOnlyList<string> names, int count)
+    {
+        for (var i = 0; i < count; i++) yield return names[i];
+    }
+
+    private static IReadOnlyList<string> Finish(List<string> lines, string none)
+    {
+        if (lines.Count == 0) lines.Add(none);
+
+        return lines;
+    }
+
+    private static Phrase PhraseFor(SourceKind kind) => kind switch
+    {
+        SourceKind.Shop => Words.Shop,
+        SourceKind.Loot => Words.Loot,
+        SourceKind.Ground => Words.Ground,
+        SourceKind.Harvest => Words.Harvest,
+        SourceKind.Trap => Words.Trap,
+        SourceKind.Visitor => Words.Visitor,
+        SourceKind.Cut => Words.Cut,
+        SourceKind.Camp => Words.Camp,
+        SourceKind.Phone => Words.Phone,
+        SourceKind.Trader => Words.Trader,
+        SourceKind.Event => Words.Event,
+        SourceKind.Wave => Words.Wave,
+        _ => Words.Aid,
+    };
+
+    /// <summary>
+    /// The ways to get any of these items (the colours of one furniture package, the seeds of one plant), one line per
+    /// kind of source, then the workbench recipes that make the first of them that has one.
+    /// </summary>
+    private void AddItemLines(List<string> lines, IReadOnlyList<int> items, NameSet? alsoSoldAt = null, SourceKind? skip = null)
+    {
+        foreach (var kind in Kinds)
+        {
+            if (kind == skip) continue;
+
+            NameSet? all = null;
+
+            if (kind == SourceKind.Shop && alsoSoldAt != null)
+            {
+                all = new NameSet();
+                all.AddAll(alsoSoldAt);
+            }
+
+            foreach (var item in items)
+            {
+                var names = _sources.Of(item, kind);
+
+                if (names == null) continue;
+
+                all ??= new NameSet();
+                all.AddAll(names);
+            }
+
+            if (all == null) continue;
+
+            var phrase = PhraseFor(kind);
+
+            if (all.Names.Count > 0) lines.Add(Say(phrase, List(all.Names)));
+            else if (!phrase.En.Contains("{0}")) lines.Add(Say(phrase));
+        }
+
+        foreach (var item in items)
+        {
+            var crafts = _sources.CraftsMaking(item);
+
+            if (crafts.Count == 0) continue;
+
+            for (var i = 0; i < crafts.Count && i < MaxCraftsNamed; i++)
+            {
+                if (!_tables.Crafts.TryGetValue(crafts[i], out var craft)) continue;
+
+                lines.Add(Say(Words.Craft, craft.Name));
+                AddCraftGates(lines, craft);
+            }
+
+            break;
+        }
+    }
+
+    private void AddItems(Guide guide)
+    {
+        foreach (var item in _tables.Items.Values)
+        {
+            if (!item.InCodex) continue;
+
+            var isFood = item.Category == FoodCategory;
+            var isPrey = item.PreyRarity > 0;
+
+            if (!isFood && !isPrey) continue;
+
+            var lines = new List<string>();
+
+            AddItemLines(lines, new[] { item.Id });
+
+            var done = Finish(lines, Say(Words.NoSource));
+
+            if (isFood) guide.Tab(Guide.Food)[item.Id] = done;
+
+            if (isPrey) guide.Tab(Guide.Prey)[item.Id] = done;
+        }
+    }
+
+    private void AddPlants(Dictionary<int, IReadOnlyList<string>> tab)
+    {
+        var seeds = new Dictionary<int, List<ItemRow>>();
+
+        foreach (var item in _tables.Items.Values)
+        {
+            if (item.Plant <= 0 || string.IsNullOrWhiteSpace(item.Name)) continue;
+
+            if (!seeds.TryGetValue(item.Plant, out var ofPlant)) seeds[item.Plant] = ofPlant = new List<ItemRow>();
+
+            ofPlant.Add(item);
+        }
+
+        foreach (var plant in _tables.Plants.Values)
+        {
+            if (!plant.InCodex) continue;
+
+            var lines = new List<string>();
+
+            if (seeds.TryGetValue(plant.Id, out var ofPlant))
+            {
+                var names = new NameSet();
+                var ids = new List<int>();
+
+                foreach (var seed in ofPlant)
+                {
+                    names.Add(seed.Name);
+                    ids.Add(seed.Id);
+                }
+
+                lines.Add(Say(Words.Seed, List(names.Names)));
+
+                // A plant gives its own seeds back, which is no help to someone who has never grown it.
+                AddItemLines(lines, ids, skip: SourceKind.Harvest);
+            }
+
+            tab[plant.Id] = Finish(lines, Say(Words.NoSource));
+        }
+    }
+
+    private string ItemName(int id) => _tables.Items.TryGetValue(id, out var item) && !string.IsNullOrWhiteSpace(item.Name) ? item.Name : "#" + id;
+
+    /// <summary>"Scrap Metal x4, Wire": each material once, in the recipe's order, with how many it takes.</summary>
+    private string Counted(int[] ids)
+    {
+        var order = new List<int>();
+        var counts = new Dictionary<int, int>();
+
+        foreach (var id in ids)
+        {
+            if (id <= 0) continue;
+
+            if (counts.TryGetValue(id, out var count))
+            {
+                counts[id] = count + 1;
+            }
+            else
+            {
+                counts[id] = 1;
+                order.Add(id);
+            }
+        }
+
+        var parts = new List<string>();
+
+        foreach (var id in order) parts.Add(counts[id] > 1 ? Say(Words.Counted, ItemName(id), counts[id]) : ItemName(id));
+
+        return string.Join(Words.ListSeparator, parts);
+    }
+
+    private void AddCrafts(Dictionary<int, IReadOnlyList<string>> tab)
+    {
+        foreach (var craft in _tables.Crafts.Values)
+        {
+            if (!craft.InCodex) continue;
+
+            var lines = new List<string>();
+
+            if (craft.Materials.Length > 0) lines.Add(Say(Words.Materials, Counted(craft.Materials)));
+
+            AddCraftGates(lines, craft);
+            tab[craft.Id] = Finish(lines, Say(Words.NoSource));
+        }
+    }
+
+    /// <summary>
+    /// What it takes before the workbench lets the player make a recipe. The game asks, in this order: is it unlocked
+    /// (an event, a card, a milestone, a level table), does a Defense level cover it, does the recipe name a Crafting
+    /// level. A recipe with none of those stays locked until something unlocks it.
+    /// </summary>
+    private void AddCraftGates(List<string> lines, CraftRow craft)
+    {
+        foreach (var level in _tables.Levels)
+        {
+            if (Array.IndexOf(level.Recipes, craft.Id) >= 0) lines.Add(Say(Words.NeedsLevel, Words.SkillName(level.Skill).Pick(_isChinese), level.Level));
+        }
+
+        if (craft.CraftLevel > 0) lines.Add(Say(Words.NeedsLevel, Words.Crafting.Pick(_isChinese), craft.CraftLevel));
+
+        var unlockedBy = Names(_craftUnlockEvents, craft.Id);
+
+        if (unlockedBy != null) lines.Add(Say(Words.UnlockedByEvent, List(unlockedBy.Names)));
+
+        AddCardsAndMilestones(lines, craft.Id, isCooking: false);
+
+        if (craft.ShowLevel > 0 && craft.ShowLevel != craft.CraftLevel) lines.Add(Say(Words.ShownAtLevel, Words.Crafting.Pick(_isChinese), craft.ShowLevel));
+
+        var shownBy = Names(_craftShowEvents, craft.Id);
+
+        if (shownBy != null && unlockedBy == null) lines.Add(Say(Words.ShownByEvent, List(shownBy.Names)));
+    }
+
+    private static NameSet? Names(Dictionary<int, NameSet> byRecipe, int recipe) =>
+        byRecipe.TryGetValue(recipe, out var names) && names.Names.Count > 0 ? names : null;
+
+    private void AddCardsAndMilestones(List<string> lines, int recipe, bool isCooking)
+    {
+        var cards = new NameSet();
+
+        foreach (var card in _tables.Cards)
+        {
+            if (card.IsCooking == isCooking && Array.IndexOf(card.Recipes, recipe) >= 0) cards.Add(card.Name);
+        }
+
+        if (cards.Names.Count > 0) lines.Add(Say(Words.UnlockedByCard, List(cards.Names)));
+
+        var kind = isCooking ? MilestoneUnlocksDish : MilestoneUnlocksCraft;
+
+        foreach (var milestone in _tables.Milestones)
+        {
+            if (milestone.RewardKind != kind || milestone.Reward != recipe || string.IsNullOrWhiteSpace(milestone.Name)) continue;
+
+            var name = string.IsNullOrWhiteSpace(milestone.Goal) ? milestone.Name : Say(Words.MilestoneGoal, milestone.Name, milestone.Goal);
+
+            lines.Add(Say(Words.UnlockedByMilestone, name));
+        }
+    }
+
+    /// <summary>
+    /// The Codex lists one entry per dish, under the lowest id of the recipes that make it, and cooking any of them
+    /// unlocks it. So an entry gets the ingredients of its first few recipes and the lowest level any of them needs.
+    /// </summary>
+    private void AddDishes(Dictionary<int, IReadOnlyList<string>> tab)
+    {
+        var byDish = new Dictionary<int, List<DishRow>>();
+        var groups = new List<List<DishRow>>();
+        var rows = new List<DishRow>(_tables.Dishes.Values);
+
+        rows.Sort((a, b) => a.Id.CompareTo(b.Id));
+
+        foreach (var row in rows)
+        {
+            if (row.Dish > 0 && byDish.TryGetValue(row.Dish, out var group))
+            {
+                group.Add(row);
+
+                continue;
+            }
+
+            group = new List<DishRow> { row };
+            groups.Add(group);
+
+            if (row.Dish > 0) byDish[row.Dish] = group;
+        }
+
+        foreach (var group in groups)
+        {
+            var lines = new List<string>();
+            var level = 0;
+
+            for (var i = 0; i < group.Count; i++)
+            {
+                var recipe = group[i];
+
+                if (i < MaxDishRecipes)
+                {
+                    var ingredients = Ingredients(recipe);
+
+                    if (ingredients.Length > 0) lines.Add(Say(Words.Ingredients, ingredients));
+                }
+
+                if (recipe.CraftLevel > 0 && (level == 0 || recipe.CraftLevel < level)) level = recipe.CraftLevel;
+            }
+
+            if (level > 0) lines.Add(Say(Words.NeedsLevel, Words.Cooking.Pick(_isChinese), level));
+
+            foreach (var recipe in group)
+            {
+                var unlockedBy = Names(_dishUnlockEvents, recipe.Id);
+
+                if (unlockedBy != null) lines.Add(Say(Words.UnlockedByEvent, List(unlockedBy.Names)));
+
+                AddCardsAndMilestones(lines, recipe.Id, isCooking: true);
+            }
+
+            tab[group[0].Id] = Finish(lines, Say(Words.NoSource));
+        }
+    }
+
+    private string Ingredients(DishRow recipe)
+    {
+        var parts = new List<string>();
+        var items = Counted(recipe.Ingredients);
+
+        if (items.Length > 0) parts.Add(items);
+
+        foreach (var tag in recipe.Tags)
+        {
+            if (_tables.FoodTags.TryGetValue(tag, out var name) && !string.IsNullOrWhiteSpace(name)) parts.Add(Say(Words.AnyOf, name));
+        }
+
+        return string.Join(Words.ListSeparator, parts);
+    }
+
+    private void AddFurniture(Dictionary<int, IReadOnlyList<string>> tab)
+    {
+        var packages = new Dictionary<int, List<int>>();
+
+        foreach (var item in _tables.Items.Values)
+        {
+            if (item.TargetFurniture <= 0) continue;
+
+            if (!packages.TryGetValue(item.TargetFurniture, out var ofFurniture)) packages[item.TargetFurniture] = ofFurniture = new List<int>();
+
+            ofFurniture.Add(item.Id);
+        }
+
+        foreach (var furniture in _tables.Furniture.Values)
+        {
+            if (!furniture.InCodex) continue;
+
+            var lines = new List<string>();
+
+            if (!packages.TryGetValue(furniture.Id, out var ofFurniture)) ofFurniture = new List<int>();
+
+            ofFurniture.Sort();
+            AddItemLines(lines, ofFurniture, _sources.ShopsSelling(furniture.Id));
+            tab[furniture.Id] = Finish(lines, Say(Words.NoSource));
+        }
+    }
+
+    private void AddDecor(Dictionary<int, IReadOnlyList<string>> tab)
+    {
+        foreach (var style in _tables.Styles)
+        {
+            var lines = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(style.SourceText)) lines.Add(style.SourceText);
+
+            if (style.Item > 0) AddItemLines(lines, new[] { style.Item });
+
+            tab[style.Id] = Finish(lines, Say(Words.NoSource));
+        }
+    }
+}
