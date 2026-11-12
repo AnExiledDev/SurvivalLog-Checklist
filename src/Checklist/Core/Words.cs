@@ -9,7 +9,7 @@ public static class Words
 
     public static readonly Phrase Title = new("How to get it", "获取方式");
     public static readonly Phrase FieldGuideLink = new("Open in Field Guide", "在野外指南中打开");
-    public static readonly Phrase NoSource = new("The game's data lists no way to get this one.", "游戏数据里没有列出它的获取方式。");
+    public static readonly Phrase NoSource = new("The game's data doesn't say how to get this.", "游戏数据里没有写明怎么获得它。");
     public static readonly Phrase More = new("{0} and {1} more", "{0} 等，另有 {1} 个");
 
     public static readonly Phrase Shop = new("Buy before the disaster: {0}", "灾前购买：{0}");
@@ -23,7 +23,7 @@ public static class Words
     public static readonly Phrase Aid = new("Reward for an Aid Platform commission", "救助平台委托的奖励");
     public static readonly Phrase Harvest = new("Harvest: {0}", "收获：{0}");
     public static readonly Phrase Trap = new("Catch with a trap: {0}", "陷阱捕获：{0}");
-    public static readonly Phrase Visitor = new("Spot one that wanders into your home: {0}", "在家里看到它出没：{0}");
+    public static readonly Phrase Visitor = new("Catch one that wanders into your home: {0}", "抓住跑进家里的动物：{0}");
     public static readonly Phrase Cut = new("Cut up: {0}", "切开：{0}");
     public static readonly Phrase Craft = new("Craft at a workbench: {0}", "在工作台制造：{0}");
 
@@ -36,7 +36,7 @@ public static class Words
     public static readonly Phrase NeedsLevel = new("Needs {0} proficiency Lv{1}", "需要{0}熟练度 Lv{1}");
     public static readonly Phrase ShownAtLevel = new("The recipe shows up at {0} proficiency Lv{1}", "{0}熟练度 Lv{1} 时配方出现");
     public static readonly Phrase UnlockedByEvent = new("Recipe unlocked by the event: {0}", "事件解锁配方：{0}");
-    public static readonly Phrase ShownByEvent = new("Recipe shown by the event: {0}", "事件显示配方：{0}");
+    public static readonly Phrase ShownByEvent = new("The recipe shows up after the event: {0}", "事件过后配方出现：{0}");
     public static readonly Phrase UnlockedByCard = new("Recipe unlocked by the Survival Planning card: {0}", "生存规划卡解锁配方：{0}");
     public static readonly Phrase UnlockedByMilestone = new("Recipe unlocked by the Codex milestone: {0}", "图鉴里程碑解锁配方：{0}");
     public static readonly Phrase MilestoneGoal = new("{0} ({1})", "{0}（{1}）");

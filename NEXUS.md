@@ -1,5 +1,5 @@
 Name: Checklist
-Summary: Makes the Survival Codex show what you have not unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. Stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels, on all seven tabs, read from your game. Starts off; turn on what you want. Needs Exiled's Toolkit.
+Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on all seven tabs. Everything starts off, turn on what you want. Needs Exiled's Toolkit.
 
 Description (BBCode):
 The Survival Codex shows a locked entry as ???, a black shape and one hint for the whole tab. Checklist fills in the rest: what the entry is, and how to get it.
@@ -13,7 +13,7 @@ The Survival Codex shows a locked entry as ???, a black shape and one hint for t
 [*][b]How to get it[/b]: click a locked entry and a list under the game's hint says how to get it. With Field Guide 0.3.0 or newer, the list ends with an Open in Field Guide link to the entry's page.[/*]
 [*][b]All seven tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture and Decor.[/*]
 [*][b]Read from your game[/b]: the list is put together from the game's data while the game runs, so it matches the version you play.[/*]
-[*][b]Each one is a switch[/b]: turn on only the ones you want. They apply at once, and turning them all off puts the Codex back exactly as it was.[/*]
+[*][b]Turn on only what you want[/b]: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.[/*]
 [/list]
 
 [size=5]What the list says[/size]
@@ -36,7 +36,7 @@ Works in English and Chinese.
 [*]The Codex search box still finds unlocked entries only. Use the Locked filter next to it to see what is missing.[/*]
 [*]An event is named, but the list does not say when the event happens or which character gets it.[/*]
 [*]Places are listed for every character together. A few items sit only in one character's containers.[/*]
-[*]A few workbench recipes, such as robot parts, show their materials and nothing else: the game's data does not say what unlocks them.[/*]
+[*]A few workbench recipes, such as robot parts, show their materials and nothing else, because the game's data does not say what unlocks them.[/*]
 [*]A place is listed even if the item is rare there. The list does not show odds.[/*]
 [/list]
 
@@ -63,11 +63,11 @@ Works in English and Chinese.
 Delete [font=Courier New]Checklist.dll[/font] from the [font=Courier New]BepInEx\plugins[/font] folder.
 
 [size=5]Configuration[/size]
-Turn the three settings on in game on the Mod Manager's Mods screen, or edit [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font]. A change takes effect at once. [font=Courier New]ShowLockedNames[/font] shows names, [font=Courier New]ShowLockedIcons[/font] shows icons, and [font=Courier New]ShowHowToGet[/font] adds the list.
+Turn the three settings on in game on the Mod Manager's Mods screen, where they take effect at once, or edit [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font] while the game is closed. [font=Courier New]ShowLockedNames[/font] shows names, [font=Courier New]ShowLockedIcons[/font] shows icons, and [font=Courier New]ShowHowToGet[/font] adds the list.
 
 [size=5]Feedback[/size]
 Found a bug, have an idea, or a line in the list is wrong? Come say hi on the [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url], or post in this page's Posts tab. For bugs, please include [font=Courier New]BepInEx\LogOutput.log[/font] and [font=Courier New]BepInEx\checklist.log[/font].
-To reach me directly, message [b]exiled.dev[/b] on Discord; you can find me in the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
+To reach me directly, message [b]exiled.dev[/b] on Discord. You can find me in the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
 
 [size=5]Source and license[/size]
 Open source under MIT.
@@ -86,7 +86,7 @@ Open source under MIT.
 [*][b]获取方式[/b]：点击未解锁的条目，游戏提示下面会列出怎么获得它。装有 Field Guide 0.3.0 或更新版本时，列表最后会多一个「在野外指南中打开」链接。[/*]
 [*][b]七个分类全覆盖[/b]：食物、菜肴、植物、猎物、制造、家具和装修。[/*]
 [*][b]直接读取你的游戏[/b]：列表是游戏运行时从游戏数据里整理出来的，所以和你玩的版本一致。[/*]
-[*][b]每项都是开关[/b]：只打开你想要的。改动立即生效，全部关掉后图鉴会恢复原样。[/*]
+[*][b]只开你想要的[/b]：每项功能都有自己的设置。改动立即生效，全部关掉后图鉴会恢复原样。[/*]
 [/list]
 
 [size=5]列表里写什么[/size]
@@ -109,7 +109,7 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 [*]图鉴的搜索框仍然只能搜到已解锁的条目。想看还缺什么，请用搜索框旁边的「未解锁」筛选。[/*]
 [*]列表会写出事件的名字，但不会说明事件什么时候发生、哪个角色会遇到。[/*]
 [*]地点是所有角色合在一起列出的。少数物品只放在某一个角色的容器里。[/*]
-[*]少数工作台配方（比如机器人零件）只显示材料：游戏数据里没有写明它们怎么解锁。[/*]
+[*]少数工作台配方（比如机器人零件）只显示材料，因为游戏数据里没有写明它们怎么解锁。[/*]
 [*]即使物品在某个地点很少见，这个地点也会列出来。列表不显示概率。[/*]
 [/list]
 
@@ -136,7 +136,7 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]Checklist.dll[/font]。
 
 [size=5]配置[/size]
-可以在游戏内 Mod Manager 的「模组」界面打开这三项设置，也可以编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font]，改动立即生效。[font=Courier New]ShowLockedNames[/font] 显示名字，[font=Courier New]ShowLockedIcons[/font] 显示图标，[font=Courier New]ShowHowToGet[/font] 加上获取方式列表。
+可以在游戏内 Mod Manager 的「模组」界面打开这三项设置，改动立即生效。也可以在游戏关闭时编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font]。[font=Courier New]ShowLockedNames[/font] 显示名字，[font=Courier New]ShowLockedIcons[/font] 显示图标，[font=Courier New]ShowHowToGet[/font] 加上获取方式列表。
 
 [size=5]反馈[/size]
 发现 bug、有好点子，或者列表里哪一行写错了？欢迎来 [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url] 打个招呼，或在本页的「Posts」标签里发帖。报告 bug 时，请附上 [font=Courier New]BepInEx\LogOutput.log[/font] 和 [font=Courier New]BepInEx\checklist.log[/font]。

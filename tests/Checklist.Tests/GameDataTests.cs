@@ -62,10 +62,10 @@ public class GameDataTests
         Assert.Contains("Buy before the disaster: Discount Mart", English.Tab(Guide.Food)[2101]);
         // Large Solar Panel recipe 310: craftable from Crafting level 1 once a quest has shown it.
         Assert.Contains("Needs Crafting proficiency Lv1", English.Tab(Guide.Craft)[310]);
-        Assert.Contains(English.Tab(Guide.Craft)[310], line => line.StartsWith("Recipe shown by the event: ", StringComparison.Ordinal));
+        Assert.Contains(English.Tab(Guide.Craft)[310], line => line.StartsWith("The recipe shows up after the event: ", StringComparison.Ordinal));
         // The Mouse: caught in traps, and one of the animals that wanders in.
         Assert.Contains(English.Tab(Guide.Prey)[30000], line => line.StartsWith("Catch with a trap: ", StringComparison.Ordinal));
-        Assert.Contains(English.Tab(Guide.Prey)[30000], line => line.StartsWith("Spot one that wanders into your home: ", StringComparison.Ordinal));
+        Assert.Contains(English.Tab(Guide.Prey)[30000], line => line.StartsWith("Catch one that wanders into your home: ", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 # Checklist
 
-Makes the Survival Codex show what you have not unlocked yet: the real name and icon of every locked entry, and how to get it.
+Makes the Survival Codex show what you haven't unlocked yet: the real name and icon of every locked entry, and how to get it.
 
 **Checklist starts off.** Installing it changes nothing until you turn on `ShowLockedNames`, `ShowLockedIcons` or `ShowHowToGet` under **Codex** in its settings (the Mod Manager's Mods screen, or the config file).
 
@@ -10,7 +10,7 @@ Makes the Survival Codex show what you have not unlocked yet: the real name and 
 - **Icons instead of silhouettes** (`ShowLockedIcons`): every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.
 - **How to get it** (`ShowHowToGet`): click a locked entry and a list under the game's hint says how to get it. With [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer installed, the list ends with an `Open in Field Guide` link to the entry's page.
 - **Read from your game**: the list is put together from the game's data while the game runs, so it matches the version you play, in English or Chinese.
-- **Each one is a switch**: turn on only the ones you want. They apply at once, and turning them all off puts the Codex back exactly as it was.
+- **Turn on only what you want**: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.
 
 ## Which tabs are covered
 
@@ -24,22 +24,22 @@ All seven.
 | Prey | The traps that catch it, the animals that wander into your home, and anywhere else it turns up. |
 | Craft | The materials, the Crafting, Defense, Planting or Trapping proficiency level the recipe needs, and the event, Survival Planning card or Codex milestone that unlocks it. |
 | Furniture | Where its package is sold before the disaster or found, and the workbench recipe that makes it with what that recipe needs. |
-| Decor | The game's line on where the wallpaper or flooring comes from, and the workbench recipe that makes it with what that recipe needs. |
+| Decor | What the game says about where the wallpaper or flooring comes from, and the workbench recipe that makes it with what that recipe needs. |
 
 ## Known issues and limits
 
 - The Codex search box still finds unlocked entries only. Use the Locked filter next to it to see what is missing.
 - An event is named, but the list does not say when the event happens or which character gets it.
 - Places are listed for every character together. A few items sit only in one character's containers.
-- A few workbench recipes, such as robot parts, show their materials and nothing else: the game's data does not say what unlocks them.
-- Two foods (Food Supply Box and Cup of Hot Water) and the Fueled Stove have no source in the game's data. The list says so.
+- A few workbench recipes, such as robot parts, show their materials and nothing else, because the game's data does not say what unlocks them.
+- Two foods (Food Supply Box and Cup of Hot Water) and the Fueled Stove have no source in the game's data, and their list says so.
 - A place is listed even if the item is rare there. The list does not show odds.
 
 Checklist adds nothing to your save and does not edit game files. You can remove it at any time.
 
 ## Requirements
 
-- Survival Log 1.1.20719. Built for this version; a game update can break it until the mod is updated.
+- Survival Log 1.1.20719. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - **Exiled's Toolkit** 0.19.0 or newer. Checklist does not load without it.
 - Optional: [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer, for the `Open in Field Guide` link.
@@ -58,15 +58,15 @@ Delete `Checklist.dll` from the `BepInEx\plugins` folder. For a clean slate, als
 
 ## Troubleshooting
 
-Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.0 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
+Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.1 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
 
-If the Codex looks the same as before, make sure at least one of the three settings is `true`. If icons show but names or the list do not, look for `the guide is ready` in the log: names and the list are put together a few seconds after the game's data loads.
+If the Codex looks the same as before, make sure at least one of the three settings is `true`. If icons show but names or the list do not, look for `the guide is ready` in the log. Names and the list are put together a few seconds after the game loads.
 
 ## Feedback and bug reports
 
 Found a bug, have an idea, or a line in the list is wrong? Come say so on the Core Directive Discord: https://discord.gg/trTsyxUFqg . When reporting a bug, attach `BepInEx\LogOutput.log` and `BepInEx\checklist.log`.
 
-To reach me directly, message `exiled.dev` on Discord; you can find me in the [official Survival Log Discord](https://discord.gg/MZGg4gQAUe). I'm also on X as [@AnExiledDev](https://x.com/AnExiledDev).
+To reach me directly, message `exiled.dev` on Discord. You can find me in the [official Survival Log Discord](https://discord.gg/MZGg4gQAUe). I'm also on X as [@AnExiledDev](https://x.com/AnExiledDev).
 
 ## Build
 

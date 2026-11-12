@@ -37,7 +37,7 @@ public class GuideBuilderTests
     [Fact]
     public void A_food_nothing_gives_says_so_instead_of_showing_an_empty_list()
     {
-        Assert.Equal(new[] { "The game's data lists no way to get this one." }, Lines(Guide.Food, Bread));
+        Assert.Equal(new[] { "The game's data doesn't say how to get this." }, Lines(Guide.Food, Bread));
         Assert.Equal(new[] { Words.NoSource.Zh }, Lines(Guide.Food, Bread, isChinese: true));
     }
 
@@ -188,7 +188,7 @@ public class GuideBuilderTests
         _tables.Traps.Add(new TrapRow(2, "Live Capture Cage", Ids(Mouse, 30001)));
         _tables.Visitors.Add(new VisitorRow("House Mouse", Mouse));
 
-        Assert.Equal(new[] { "Catch with a trap: Simple Mousetrap, Live Capture Cage", "Spot one that wanders into your home: House Mouse" }, Lines(Guide.Prey, Mouse));
+        Assert.Equal(new[] { "Catch with a trap: Simple Mousetrap, Live Capture Cage", "Catch one that wanders into your home: House Mouse" }, Lines(Guide.Prey, Mouse));
         Assert.False(GuideBuilder.Build(_tables, false).Tab(Guide.Food).ContainsKey(Mouse));
     }
 
@@ -279,7 +279,7 @@ public class GuideBuilderTests
         _tables.Rewards[1] = Reward(1, shownCrafts: Ids(308, 309), unlockedCrafts: Ids(309));
         _tables.Events.Add(new EventRow(40421, "Assemble Solar Panels", Ids(1, 0, 0)));
 
-        Assert.Equal(new[] { "Needs Crafting proficiency Lv1", "Recipe shown by the event: Assemble Solar Panels" }, Lines(Guide.Craft, 308));
+        Assert.Equal(new[] { "Needs Crafting proficiency Lv1", "The recipe shows up after the event: Assemble Solar Panels" }, Lines(Guide.Craft, 308));
         Assert.Equal(new[] { "Recipe unlocked by the event: Assemble Solar Panels" }, Lines(Guide.Craft, 309));
     }
 

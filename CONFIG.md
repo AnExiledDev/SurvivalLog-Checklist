@@ -1,6 +1,6 @@
 # Checklist settings
 
-Settings live in `BepInEx\config\com.dev.survivallog.checklist.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, or edit the file while the game is closed. Either way a change made while the game runs takes effect at once. Delete the file to get the defaults back.
+Settings live in `BepInEx\config\com.dev.survivallog.checklist.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, where they take effect at once, or edit the file while the game is closed. Delete the file to get the defaults back.
 
 Every setting is off until you turn it on.
 
@@ -14,4 +14,4 @@ Every setting is off until you turn it on.
 
 With all three off, the Codex looks and works the way it does without the mod.
 
-`ShowHowToGet` reads the game's data once, a few seconds after it loads, and again if you change the game's language. Until that is done a locked entry shows the game's hint and no list.
+`ShowLockedNames` and `ShowHowToGet` read the game's data a few seconds after the game loads, and again when you change the game's language. Until that's done, locked entries still show `???` and no list.

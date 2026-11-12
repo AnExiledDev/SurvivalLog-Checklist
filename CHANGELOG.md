@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Clearer wording in the How to get it list and on the Mods screen.
+
 ## 0.1.0
 
 - First release.
