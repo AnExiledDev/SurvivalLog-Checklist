@@ -66,8 +66,8 @@ Delete [font=Courier New]Checklist.dll[/font] from the [font=Courier New]BepInEx
 Turn the three settings on in game on the Mod Manager's Mods screen, where they take effect at once, or edit [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font] while the game is closed. [font=Courier New]ShowLockedNames[/font] shows names, [font=Courier New]ShowLockedIcons[/font] shows icons, and [font=Courier New]ShowHowToGet[/font] adds the list.
 
 [size=5]Feedback[/size]
-Found a bug, have an idea, or a line in the list is wrong? Come say hi on the [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url], or post in this page's Posts tab. For bugs, please include [font=Courier New]BepInEx\LogOutput.log[/font] and [font=Courier New]BepInEx\checklist.log[/font].
-To reach me directly, message [b]exiled.dev[/b] on Discord. You can find me in the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
+Found a bug, have an idea, or a line in the list is wrong? Come say hi in the [url=https://discord.gg/pDrQtqbZgb]unofficial modding Discord for Survival Log[/url], or post in this page's Posts tab. For bugs, please include [font=Courier New]BepInEx\LogOutput.log[/font] and [font=Courier New]BepInEx\checklist.log[/font].
+To reach me directly, message [b]exiled.dev[/b] on Discord. You can find me in the [url=https://discord.gg/pDrQtqbZgb]unofficial modding Discord[/url] and the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
 
 [size=5]Source and license[/size]
 Open source under MIT.
@@ -139,8 +139,8 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 可以在游戏内 Mod Manager 的「模组」界面打开这三项设置，改动立即生效。也可以在游戏关闭时编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font]。[font=Courier New]ShowLockedNames[/font] 显示名字，[font=Courier New]ShowLockedIcons[/font] 显示图标，[font=Courier New]ShowHowToGet[/font] 加上获取方式列表。
 
 [size=5]反馈[/size]
-发现 bug、有好点子，或者列表里哪一行写错了？欢迎来 [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url] 打个招呼，或在本页的「Posts」标签里发帖。报告 bug 时，请附上 [font=Courier New]BepInEx\LogOutput.log[/font] 和 [font=Courier New]BepInEx\checklist.log[/font]。
-想直接联系我，可以在 Discord 上给 [b]exiled.dev[/b] 发消息，我在 [url=https://discord.gg/MZGg4gQAUe]Survival Log 官方 Discord[/url] 里。也可以在 X 上找我：[url=https://x.com/AnExiledDev]@AnExiledDev[/url]。
+发现 bug、有好点子，或者列表里哪一行写错了？欢迎来 [url=https://discord.gg/pDrQtqbZgb]Survival Log 非官方模组 Discord[/url] 打个招呼，或在本页的「Posts」标签里发帖。报告 bug 时，请附上 [font=Courier New]BepInEx\LogOutput.log[/font] 和 [font=Courier New]BepInEx\checklist.log[/font]。
+想直接联系我，可以在 Discord 上给 [b]exiled.dev[/b] 发消息，我在 [url=https://discord.gg/pDrQtqbZgb]Survival Log 非官方模组 Discord[/url] 和 [url=https://discord.gg/MZGg4gQAUe]Survival Log 官方 Discord[/url] 里。也可以在 X 上找我：[url=https://x.com/AnExiledDev]@AnExiledDev[/url]。
 
 [size=5]源代码与许可[/size]
 基于 MIT 许可开源。
