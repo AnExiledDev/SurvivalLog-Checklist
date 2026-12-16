@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Made for Survival Log 1.2.24311.
+- Fixed: when the Codex hides an empty tab, a locked entry could show the wrong name and list, or none.
+- The new Mix Drinks tab is not covered yet. Its locked entries keep their ??? and get no list.
+
 ## 0.1.1
 
 - Clearer wording in the How to get it list and on the Mods screen.

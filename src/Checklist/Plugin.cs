@@ -13,7 +13,7 @@ namespace Checklist;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.checklist";
-    private const string Version = "0.1.1";
+    private const string Version = "0.1.2";
     private const string Section = "Codex";
 
     /// <summary>Lines add up over many sessions, so past 1 MB the file is moved aside and started again.</summary>

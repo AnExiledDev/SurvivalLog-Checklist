@@ -10,6 +10,8 @@ namespace Checklist.Core;
 /// </summary>
 public sealed class Guide
 {
+    // The tabs the guide covers, numbered by Codex category minus 1. The Codex also has Feed and Bartend, which the
+    // guide has no lines for.
     public const int TabCount = 7;
 
     public const int Food = 0;

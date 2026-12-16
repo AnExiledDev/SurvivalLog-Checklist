@@ -14,7 +14,7 @@ Makes the Survival Codex show what you haven't unlocked yet: the real name and i
 
 ## Which tabs are covered
 
-All seven.
+Food, Dish, Plant, Prey, Craft, Furniture and Decor. The Mix Drinks tab is not covered yet, so its locked entries keep their ??? and get no list.
 
 | Tab | What "How to get it" lists |
 | --- | --- |
@@ -39,7 +39,7 @@ Checklist adds nothing to your save and does not edit game files. You can remove
 
 ## Requirements
 
-- Survival Log 1.1.20719. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24311. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - **Exiled's Toolkit** 0.19.0 or newer. Checklist does not load without it.
 - Optional: [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer, for the `Open in Field Guide` link.

@@ -76,6 +76,38 @@ public class PageScriptTests
         Assert.Null(_engine.Evaluate("codex.block()").ToObject());
     }
 
+    /// <summary>The Codex leaves out a tab with nothing in it, so the first tab shown can be Dish.</summary>
+    [Fact]
+    public void With_an_empty_tab_hidden_the_page_asks_for_the_tab_it_shows()
+    {
+        Run("var codex = openCodex([entry(7001, '', false)], [2, 3, 4, 5, 6, 7, 9]); window.__slchecklist.setup({names:true, stamp:1}); tick();");
+
+        Assert.Equal(new[] { "slmod|checklist|need|1|1" }, Posted());
+
+        Run("window.__slchecklist.lines(1, 1, {}, {'7001': 'Stew'}); settle();");
+
+        Assert.Equal("Stew", Text("codex.names()"));
+    }
+
+    /// <summary>
+    /// The guide covers Food to Decor. On the Bartend tab, which sits where Feed would be when Feed is empty, and on a
+    /// mod's tab, the page asks for nothing and leaves the names as the game draws them.
+    /// </summary>
+    [Theory]
+    [InlineData("8", "[1, 2, 3, 4, 5, 6, 7, 9]")]
+    [InlineData("'mod'", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 'mod']")]
+    [InlineData("'mod'", "[1, 2, 3, 4, 5, 6, 7, 'mod']")]
+    public void A_tab_the_guide_has_nothing_for_asks_for_nothing_and_keeps_the_question_marks(string tab, string shown)
+    {
+        Run(AllOn + "var codex = openCodex(foods(), " + shown + "); window.__slchecklist.lines(0, 1, {'2101': ['Buy it']}, foodNames());");
+        Run("codex.load(" + tab + ", foods()); codex.select(2101); tick(); settle();");
+
+        Assert.Empty(Posted());
+        Assert.Equal("???|Crackers|???", Text("codex.names()"));
+        Assert.Equal("???", Text("codex.detailName()"));
+        Assert.Null(_engine.Evaluate("codex.block()").ToObject());
+    }
+
     [Fact]
     public void A_name_is_written_as_text_never_as_markup()
     {

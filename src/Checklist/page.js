@@ -12,6 +12,8 @@
   var PREFIX = 'slmod|checklist|';
   var CODEX_PAGE = /Codex\.html/;
   var UNKNOWN = '???';
+  // The guide has tabs for Food to Decor, the first seven Codex categories (Guide.TabCount).
+  var GUIDE_TABS = 7;
   var CSS =
     '.slck-icons .entry.locked .entry-icon img{filter:grayscale(1) opacity(.55)}' +
     '.slck-icons .entry.locked:hover .entry-icon img{filter:grayscale(1) opacity(.75)}' +
@@ -66,13 +68,20 @@
     if (node && node.textContent !== text) node.textContent = text;
   }
 
+  // The guide's tab for the open Codex tab: its category minus 1, Food 0 to Decor 6. -1 on a tab the guide has nothing
+  // for: Feed, Bartend or a mod's tab. The Codex leaves out a tab with nothing in it, so the tab's place in the row does
+  // not say which category it shows.
   function tabOf(setup) {
-    return setup.state ? setup.state.currentTab : 0;
+    var state = setup.state;
+    var tab = state && state.tabs ? state.tabs[state.currentTab] : null;
+    var category = tab && !tab.isMod ? tab.categoryId : 0;
+
+    return category >= 1 && category <= GUIDE_TABS ? category - 1 : -1;
   }
 
   // Asks the plugin for a tab's lines and names, once per tab and guide.
   function want(tab) {
-    if (lines[tab] || asked[tab] || !(options.stamp > 0)) return;
+    if (tab < 0 || lines[tab] || asked[tab] || !(options.stamp > 0)) return;
 
     asked[tab] = true;
     send('need|' + tab + '|' + options.stamp);

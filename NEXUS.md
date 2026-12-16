@@ -1,5 +1,5 @@
 Name: Checklist
-Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on all seven tabs. Everything starts off, turn on what you want. Needs Exiled's Toolkit.
+Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on seven tabs. Everything starts off, turn on what you want. Needs Exiled's Toolkit.
 
 Description (BBCode):
 The Survival Codex shows a locked entry as ???, a black shape and one hint for the whole tab. Checklist fills in the rest: what the entry is, and how to get it.
@@ -11,7 +11,7 @@ The Survival Codex shows a locked entry as ???, a black shape and one hint for t
 [*][b]Names instead of ???[/b]: every locked entry shows its real name, in the grid and in the panel on the right.[/*]
 [*][b]Icons instead of silhouettes[/b]: every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.[/*]
 [*][b]How to get it[/b]: click a locked entry and a list under the game's hint says how to get it. With Field Guide 0.3.0 or newer, the list ends with an Open in Field Guide link to the entry's page.[/*]
-[*][b]All seven tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture and Decor.[/*]
+[*][b]Seven tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture and Decor. The Mix Drinks tab is not covered yet, so its locked entries keep their ??? and get no list.[/*]
 [*][b]Read from your game[/b]: the list is put together from the game's data while the game runs, so it matches the version you play.[/*]
 [*][b]Turn on only what you want[/b]: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.[/*]
 [/list]
@@ -42,7 +42,7 @@ Works in English and Chinese.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.1.20719. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24311. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Checklist does not load without it.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 or newer. The list of how to get an entry then ends with an Open in Field Guide link to its page.[/*]
@@ -84,7 +84,7 @@ Open source under MIT.
 [*][b]名字代替「???」[/b]：每个未解锁的条目都显示真正的名字，格子里和右边的面板里都一样。[/*]
 [*][b]图标代替剪影[/b]：每个未解锁的条目都显示真正的图标。未解锁的图标是灰色偏暗的，方便和已经有的区分。[/*]
 [*][b]获取方式[/b]：点击未解锁的条目，游戏提示下面会列出怎么获得它。装有 Field Guide 0.3.0 或更新版本时，列表最后会多一个「在野外指南中打开」链接。[/*]
-[*][b]七个分类全覆盖[/b]：食物、菜肴、植物、猎物、制造、家具和装修。[/*]
+[*][b]覆盖七个分类[/b]：食物、菜肴、植物、猎物、制造、家具和装修。「调酒」分类暂不支持，未解锁的条目仍显示 ???，也没有获取方式列表。[/*]
 [*][b]直接读取你的游戏[/b]：列表是游戏运行时从游戏数据里整理出来的，所以和你玩的版本一致。[/*]
 [*][b]只开你想要的[/b]：每项功能都有自己的设置。改动立即生效，全部关掉后图鉴会恢复原样。[/*]
 [/list]
@@ -115,7 +115,7 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.1.20719。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24311。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它，Checklist 不会加载。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 或更新版本。获取方式列表的最后会多一个「在野外指南中打开」链接，打开该条目的页面。[/*]

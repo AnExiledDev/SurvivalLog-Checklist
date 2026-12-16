@@ -350,6 +350,7 @@ function makeDocument(href) {
 var document = makeDocument('file:///WebUI/Root.html');
 var container = document.body.appendChild(document.createElement('div'));
 var CODEX_URL = 'file:///WebUI/UI/Codex/Codex.html';
+// The hint on a locked entry, by category: Food, Dish, Plant.
 var HINTS = ['Eat food to obtain this entry', 'Cook food to obtain this entry', 'Plant seeds to obtain this entry'];
 
 // The Codex page in its frame, as the game has it: the Vue app's state on the mount point, and a draw() that brings
@@ -368,7 +369,11 @@ function asGameSends(list) {
   });
 }
 
-function openCodex(entries) {
+// The game sends the tabs it shows, each with its category (1 Food to 9 Bartend) and mod tabs with isMod, and leaves
+// out a category with nothing in it, so currentTab is a place in that list. shown is that list, every category in
+// order unless a test says otherwise; 'mod' is a mod's tab. The Codex opens on the first tab.
+function openCodex(entries, shown) {
+  shown = shown || [1, 2, 3, 4, 5, 6, 7, 8, 9];
   entries = asGameSends(entries);
 
   var frame = document.createElement('iframe');
@@ -383,7 +388,8 @@ function openCodex(entries) {
   var grid = root.appendChild(doc.createElement('div'));
   var right = root.appendChild(doc.createElement('div'));
   var detail = right.appendChild(doc.createElement('div'));
-  var setup = { state: { currentTab: 0, entries: entries, selectedSourceId: 0 }, filteredEntries: entries.slice(), selectedEntry: null };
+  var tabs = shown.map(function (c) { return c === 'mod' ? { categoryId: 0, isMod: true } : { categoryId: c, isMod: false }; });
+  var setup = { state: { tabs: tabs, currentTab: 0, entries: entries, selectedSourceId: 0 }, filteredEntries: entries.slice(), selectedEntry: null };
   var cells = {};
   var drawn = { kind: '', name: null, hint: null };
 
@@ -463,7 +469,7 @@ function openCodex(entries) {
       drawn.name = entry.name;
     }
 
-    var hint = HINTS[setup.state.currentTab];
+    var hint = HINTS[setup.state.tabs[setup.state.currentTab].categoryId - 1];
 
     if (kind === 'locked' && drawn.hint !== hint) {
       detail.querySelector('.detail-locked-hint').textContent = hint;
@@ -489,8 +495,9 @@ function openCodex(entries) {
     draw: draw,
     // The player clicks an entry: the game selects it and redraws.
     select: function (id) { setup.state.selectedSourceId = id; draw(); },
-    // The game sends a tab's entries: new objects, a new list.
-    load: function (tab, list) { list = asGameSends(list); setup.state.currentTab = tab; setup.state.entries = list; setup.filteredEntries = list.slice(); setup.state.selectedSourceId = 0; draw(); },
+    // The player opens a tab and the game sends its entries: new objects, a new list. tab is the category minus 1, or
+    // 'mod' for a mod's tab.
+    load: function (tab, list) { list = asGameSends(list); setup.state.currentTab = shown.indexOf(tab === 'mod' ? tab : tab + 1); setup.state.entries = list; setup.filteredEntries = list.slice(); setup.state.selectedSourceId = 0; draw(); },
     // The player types in the search box or picks a filter: a new list of the same entries.
     filter: function (keep) { setup.filteredEntries = setup.state.entries.filter(keep); draw(); },
     names: function () { return grid.children.map(function (cell) { return cell.lastElementChild.textContent; }).join('|'); },
