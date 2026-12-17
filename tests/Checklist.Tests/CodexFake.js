@@ -350,8 +350,8 @@ function makeDocument(href) {
 var document = makeDocument('file:///WebUI/Root.html');
 var container = document.body.appendChild(document.createElement('div'));
 var CODEX_URL = 'file:///WebUI/UI/Codex/Codex.html';
-// The hint on a locked entry, by category: Food, Dish, Plant.
-var HINTS = ['Eat food to obtain this entry', 'Cook food to obtain this entry', 'Plant seeds to obtain this entry'];
+// The hint on a locked entry, by category: Food, Dish, Plant and Bartend.
+var HINTS = { 1: 'Eat food to obtain this entry', 2: 'Cook food to obtain this entry', 3: 'Plant seeds to obtain this entry', 9: 'Mix drinks to obtain this entry' };
 
 // The Codex page in its frame, as the game has it: the Vue app's state on the mount point, and a draw() that brings
 // the page in line with the state the way Vue's patch does. A cell is kept for as long as its entry is listed, and a
@@ -469,7 +469,7 @@ function openCodex(entries, shown) {
       drawn.name = entry.name;
     }
 
-    var hint = HINTS[setup.state.tabs[setup.state.currentTab].categoryId - 1];
+    var hint = HINTS[setup.state.tabs[setup.state.currentTab].categoryId] || '';
 
     if (kind === 'locked' && drawn.hint !== hint) {
       detail.querySelector('.detail-locked-hint').textContent = hint;

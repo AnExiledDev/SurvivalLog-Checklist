@@ -33,6 +33,8 @@ public sealed class GameTables
     public readonly List<CardRow> Cards = new();
     public readonly List<LevelRow> Levels = new();
     public readonly Dictionary<int, string> FoodTags = new();
+    public readonly Dictionary<int, string> BartendIngredients = new();
+    public readonly List<DrinkRow> Drinks = new();
 }
 
 /// <summary>An item. Plant is the plant this seed grows, TargetFurniture the furniture this package installs, CutProduct what cutting it gives; 0 for none.</summary>
@@ -70,8 +72,14 @@ public sealed record MilestoneRow(int Id, string Name, string Goal, int RewardKi
 
 public sealed record TrapRow(int Id, string Name, int[] Prey);
 
-/// <summary>An animal that wanders into the home; seeing it counts as its prey item.</summary>
+/// <summary>An animal that runs around at home, on trips and in some places before the disaster; catching it counts as its prey item.</summary>
 public sealed record VisitorRow(string Name, int Prey);
+
+/// <summary>
+/// A drink recipe for the Bar Counter. Parts are ingredient ids and Counts how many of each, in the same order. Serving
+/// is the recipe's Finish value: 0 Neat, 1 Add Ice, 2 Ice Shaken, 3 Warm.
+/// </summary>
+public sealed record DrinkRow(int Id, string Name, int[] Parts, int[] Counts, int Serving);
 
 /// <summary>A Survival Planning card that unlocks recipes: workbench ones, or cooking ones when IsCooking.</summary>
 public sealed record CardRow(string Name, bool IsCooking, int[] Recipes);

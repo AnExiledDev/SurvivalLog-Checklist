@@ -1,5 +1,5 @@
 Name: Checklist
-Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on seven tabs. Everything starts off, turn on what you want. Needs Exiled's Toolkit.
+Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on eight tabs. Everything starts off, turn on what you want. Needs Exiled's Toolkit.
 
 Description (BBCode):
 The Survival Codex shows a locked entry as ???, a black shape and one hint for the whole tab. Checklist fills in the rest: what the entry is, and how to get it.
@@ -11,7 +11,7 @@ The Survival Codex shows a locked entry as ???, a black shape and one hint for t
 [*][b]Names instead of ???[/b]: every locked entry shows its real name, in the grid and in the panel on the right.[/*]
 [*][b]Icons instead of silhouettes[/b]: every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.[/*]
 [*][b]How to get it[/b]: click a locked entry and a list under the game's hint says how to get it. With Field Guide 0.3.0 or newer, the list ends with an Open in Field Guide link to the entry's page.[/*]
-[*][b]Seven tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture and Decor. The Mix Drinks tab is not covered yet, so its locked entries keep their ??? and get no list.[/*]
+[*][b]Eight tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.[/*]
 [*][b]Read from your game[/b]: the list is put together from the game's data while the game runs, so it matches the version you play.[/*]
 [*][b]Turn on only what you want[/b]: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.[/*]
 [/list]
@@ -21,10 +21,11 @@ The Survival Codex shows a locked entry as ???, a black shape and one hint for t
 [*][b]Food[/b]: stores that sell it before the disaster, places where it is in containers or on the ground, camps, phone contacts and strangers that trade it, events and zombie waves that reward it, Aid Platform commissions, the plant to harvest and the food to cut up.[/*]
 [*][b]Dish[/b]: the ingredients of up to three recipes, the Cooking proficiency level, and the Survival Planning card or Codex milestone that unlocks the recipe.[/*]
 [*][b]Plant[/b]: the seed it grows from, and where that seed comes from.[/*]
-[*][b]Prey[/b]: the traps that catch it and the animals that wander into your home.[/*]
+[*][b]Prey[/b]: the traps that catch it, and whether you can catch one running around.[/*]
 [*][b]Craft[/b]: the materials, the proficiency level, and the event, Survival Planning card or Codex milestone that unlocks the recipe.[/*]
 [*][b]Furniture[/b]: where its package is sold or found, and the workbench recipe that makes it.[/*]
 [*][b]Decor[/b]: where the wallpaper or flooring comes from, and the workbench recipe that makes it.[/*]
+[*][b]Mix Drinks[/b]: what goes in at the Bar Counter and how many of each, and how to serve the drink.[/*]
 [/list]
 
 Checklist adds nothing to your save and does not edit game files. You can remove it at any time.
@@ -42,7 +43,7 @@ Works in English and Chinese.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24311. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24330. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Checklist does not load without it.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 or newer. The list of how to get an entry then ends with an Open in Field Guide link to its page.[/*]
@@ -84,7 +85,7 @@ Open source under MIT.
 [*][b]名字代替「???」[/b]：每个未解锁的条目都显示真正的名字，格子里和右边的面板里都一样。[/*]
 [*][b]图标代替剪影[/b]：每个未解锁的条目都显示真正的图标。未解锁的图标是灰色偏暗的，方便和已经有的区分。[/*]
 [*][b]获取方式[/b]：点击未解锁的条目，游戏提示下面会列出怎么获得它。装有 Field Guide 0.3.0 或更新版本时，列表最后会多一个「在野外指南中打开」链接。[/*]
-[*][b]覆盖七个分类[/b]：食物、菜肴、植物、猎物、制造、家具和装修。「调酒」分类暂不支持，未解锁的条目仍显示 ???，也没有获取方式列表。[/*]
+[*][b]覆盖八个分类[/b]：食物、菜肴、植物、猎物、制造、家具、装修和调酒。[/*]
 [*][b]直接读取你的游戏[/b]：列表是游戏运行时从游戏数据里整理出来的，所以和你玩的版本一致。[/*]
 [*][b]只开你想要的[/b]：每项功能都有自己的设置。改动立即生效，全部关掉后图鉴会恢复原样。[/*]
 [/list]
@@ -94,10 +95,11 @@ Open source under MIT.
 [*][b]食物[/b]：灾前出售它的商店，能在容器里或地上找到它的地点，交易它的营地、手机联系人和陌生人，奖励它的事件和尸潮，救助平台委托，可以收获它的植物，以及可以切开得到它的食物。[/*]
 [*][b]菜肴[/b]：最多三个配方的食材，需要的烹饪熟练度等级，以及解锁配方的生存规划卡或图鉴里程碑。[/*]
 [*][b]植物[/b]：用哪种种子种植，以及种子从哪里来。[/*]
-[*][b]猎物[/b]：能抓到它的陷阱，以及会在家里出没的动物。[/*]
+[*][b]猎物[/b]：能抓到它的陷阱，以及能不能抓住跑来跑去的它。[/*]
 [*][b]制造[/b]：材料、需要的熟练度等级，以及解锁配方的事件、生存规划卡或图鉴里程碑。[/*]
 [*][b]家具[/b]：它的包裹在哪里出售或能找到，以及制造它的工作台配方。[/*]
 [*][b]装修[/b]：墙纸或地板从哪里来，以及制造它的工作台配方。[/*]
+[*][b]调酒[/b]：在调酒台要加哪些材料、各加几份，以及饮用方式。[/*]
 [/list]
 
 Checklist 不会往存档里添加任何内容，也不会修改游戏文件，随时可以移除。
@@ -115,7 +117,7 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24311。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24330。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它，Checklist 不会加载。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 或更新版本。获取方式列表的最后会多一个「在野外指南中打开」链接，打开该条目的页面。[/*]

@@ -109,6 +109,10 @@ internal static class DumpTables
 
         foreach (var r in Rows("FoodType")) tables.FoodTags[Int(r, "ID")] = Name(r, "Name");
 
+        foreach (var r in Rows("BartendIngredient")) tables.BartendIngredients[Int(r, "ID")] = Name(r, "Name");
+
+        foreach (var r in Rows("BartendRecipe")) tables.Drinks.Add(new DrinkRow(Int(r, "ID"), Name(r, "Name"), Ints(r, "PartIds"), Ints(r, "PartCounts"), Int(r, "Finish")));
+
         AddCards(tables, Rows, Name);
 
         foreach (var r in Rows("TrapLv")) tables.Levels.Add(new LevelRow(Skill.Trapping, Int(r, "Lv"), Ints(r, "unlock_recipes")));

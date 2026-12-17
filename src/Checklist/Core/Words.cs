@@ -23,9 +23,11 @@ public static class Words
     public static readonly Phrase Aid = new("Reward for an Aid Platform commission", "救助平台委托的奖励");
     public static readonly Phrase Harvest = new("Harvest: {0}", "收获：{0}");
     public static readonly Phrase Trap = new("Catch with a trap: {0}", "陷阱捕获：{0}");
-    public static readonly Phrase Visitor = new("Catch one that wanders into your home: {0}", "抓住跑进家里的动物：{0}");
+    public static readonly Phrase Visitor = new("Catch one running around: {0}", "抓住跑来跑去的动物：{0}");
     public static readonly Phrase Cut = new("Cut up: {0}", "切开：{0}");
     public static readonly Phrase Craft = new("Craft at a workbench: {0}", "在工作台制造：{0}");
+    public static readonly Phrase Mix = new("Mix at a Bar Counter: {0}", "在调酒台调制：{0}");
+    public static readonly Phrase Serve = new("Serve it: {0}", "饮用方式：{0}");
 
     public static readonly Phrase Seed = new("Grow it from: {0}", "用种子种植：{0}");
     public static readonly Phrase Materials = new("Materials: {0}", "材料：{0}");
@@ -46,6 +48,22 @@ public static class Words
     public static readonly Phrase Cooking = new("Cooking", "烹饪");
     public static readonly Phrase Trapping = new("Trapping", "陷阱");
     public static readonly Phrase Defense = new("Defense", "防御");
+
+    // The serving styles, named the way the Bar Counter names them.
+    public static readonly Phrase Neat = new("Neat", "直饮");
+    public static readonly Phrase AddIce = new("Add Ice", "加冰");
+    public static readonly Phrase IceShaken = new("Ice Shaken", "冰摇");
+    public static readonly Phrase Warm = new("Warm", "温热");
+
+    /// <summary>A drink's serving style from its recipe's Finish value, or null for a value the game doesn't have.</summary>
+    public static Phrase? Serving(int finish) => finish switch
+    {
+        0 => Neat,
+        1 => AddIce,
+        2 => IceShaken,
+        3 => Warm,
+        _ => null,
+    };
 
     public static Phrase SkillName(Skill skill) => skill switch
     {

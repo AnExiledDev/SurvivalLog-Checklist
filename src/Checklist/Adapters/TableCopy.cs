@@ -287,6 +287,26 @@ internal static class TableCopy
             }
         }
 
+        if (config._Config_BartendIngredient_Dict is { } ingredients)
+        {
+            foreach (var row in ingredients.Values)
+            {
+                tables.BartendIngredients[row.ID] = Text(row.Name);
+
+                yield return true;
+            }
+        }
+
+        if (config._Config_BartendRecipe_Dict is { } drinks)
+        {
+            foreach (var row in drinks.Values)
+            {
+                tables.Drinks.Add(new DrinkRow(row.ID, Text(row.Name), Ints(row.PartIds), Ints(row.PartCounts), row.Finish));
+
+                yield return true;
+            }
+        }
+
         if (config._Config_Talent_Dict is { } cards && config._Config_Buff_Dict is { } buffs && config._Config_Effect_Dict is { } effects)
         {
             foreach (var row in cards.Values)

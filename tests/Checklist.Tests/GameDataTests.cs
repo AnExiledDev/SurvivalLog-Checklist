@@ -23,6 +23,7 @@ public class GameDataTests
     [InlineData(Guide.Craft, 150, 0)]
     [InlineData(Guide.Furniture, 100, 2)]
     [InlineData(Guide.Decor, 15, 0)]
+    [InlineData(Guide.Bartend, 30, 0)]
     public void Every_tab_has_its_entries_and_nearly_all_of_them_have_lines(int tab, int atLeast, int withoutAtMost)
     {
         if (English == null) return;
@@ -63,9 +64,26 @@ public class GameDataTests
         // Large Solar Panel recipe 310: craftable from Crafting level 1 once a quest has shown it.
         Assert.Contains("Needs Crafting proficiency Lv1", English.Tab(Guide.Craft)[310]);
         Assert.Contains(English.Tab(Guide.Craft)[310], line => line.StartsWith("The recipe shows up after the event: ", StringComparison.Ordinal));
-        // The Mouse: caught in traps, and one of the animals that wanders in.
+        // The Mouse: caught in traps, and one of the animals that run around.
         Assert.Contains(English.Tab(Guide.Prey)[30000], line => line.StartsWith("Catch with a trap: ", StringComparison.Ordinal));
-        Assert.Contains(English.Tab(Guide.Prey)[30000], line => line.StartsWith("Catch one that wanders into your home: ", StringComparison.Ordinal));
+        Assert.Contains(English.Tab(Guide.Prey)[30000], line => line.StartsWith("Catch one running around: ", StringComparison.Ordinal));
+        // Whiskey Highball, drink recipe 1: one Whisky and two Soda Water, served over ice.
+        Assert.Equal(new[] { "Mix at a Bar Counter: Whisky, Soda Water x2", "Serve it: Add Ice" }, English.Tab(Guide.Bartend)[1]);
+        Assert.Equal("Whiskey Highball", English.Names(Guide.Bartend)[1]);
+    }
+
+    [Fact]
+    public void Every_drink_says_what_goes_in_and_how_to_serve_it()
+    {
+        if (English == null) return;
+
+        foreach (var drink in English.Tab(Guide.Bartend))
+        {
+            Assert.Equal(2, drink.Value.Count);
+            Assert.StartsWith("Mix at a Bar Counter: ", drink.Value[0], StringComparison.Ordinal);
+            Assert.DoesNotContain("#", drink.Value[0]);
+            Assert.StartsWith("Serve it: ", drink.Value[1], StringComparison.Ordinal);
+        }
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public abstract record PageCommand
     }
 
     /// <summary>
-    /// The page wants the lines of one tab, 0 (Food) to 6 (Decor), for the guide with this stamp. The tab is the Codex
+    /// The page wants the lines of one tab, 0 (Food) to 8 (Bartend), for the guide with this stamp. The tab is the Codex
     /// category minus 1, never the tab's place in the Codex's row, which shifts when the game hides an empty tab.
     /// </summary>
     public sealed record Need(int Tab, int Stamp) : PageCommand;

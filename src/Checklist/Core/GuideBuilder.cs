@@ -10,9 +10,8 @@ namespace Checklist.Core;
 /// </summary>
 public sealed class Guide
 {
-    // The tabs the guide covers, numbered by Codex category minus 1. The Codex also has Feed and Bartend, which the
-    // guide has no lines for.
-    public const int TabCount = 7;
+    // The tabs, numbered by Codex category minus 1. Feed has no entries in this game version, so its tab stays empty.
+    public const int TabCount = 9;
 
     public const int Food = 0;
     public const int Dish = 1;
@@ -21,6 +20,8 @@ public sealed class Guide
     public const int Craft = 4;
     public const int Furniture = 5;
     public const int Decor = 6;
+    public const int Feed = 7;
+    public const int Bartend = 8;
 
     private readonly Dictionary<int, IReadOnlyList<string>>[] _tabs = new Dictionary<int, IReadOnlyList<string>>[TabCount];
     private readonly Dictionary<int, string>[] _names = new Dictionary<int, string>[TabCount];
@@ -104,6 +105,7 @@ public sealed class GuideBuilder
         builder.AddCrafts(guide);
         builder.AddFurniture(guide);
         builder.AddDecor(guide);
+        builder.AddDrinks(guide);
 
         return guide;
     }
@@ -492,5 +494,41 @@ public sealed class GuideBuilder
 
             guide.Add(Guide.Decor, style.Id, style.Item > 0 ? ItemName(style.Item) : "", Finish(lines, Say(Words.NoSource)));
         }
+    }
+
+    /// <summary>
+    /// A drink's entry unlocks when the player mixes it at a Bar Counter. The game finds the drink by which ingredients
+    /// go in, but it only counts when the amounts or the serving style are right as well, so the lines give both.
+    /// </summary>
+    private void AddDrinks(Guide guide)
+    {
+        foreach (var drink in _tables.Drinks)
+        {
+            var lines = new List<string>();
+            var parts = Parts(drink);
+
+            if (parts.Length > 0) lines.Add(Say(Words.Mix, parts));
+
+            if (Words.Serving(drink.Serving) is { } serving) lines.Add(Say(Words.Serve, serving.Pick(_isChinese)));
+
+            guide.Add(Guide.Bartend, drink.Id, drink.Name, Finish(lines, Say(Words.NoSource)));
+        }
+    }
+
+    /// <summary>"Whisky, Soda Water x2": each ingredient in the recipe's order, with how many it takes.</summary>
+    private string Parts(DrinkRow drink)
+    {
+        var parts = new List<string>();
+
+        for (var i = 0; i < drink.Parts.Length; i++)
+        {
+            var id = drink.Parts[i];
+            var name = _tables.BartendIngredients.TryGetValue(id, out var found) && !string.IsNullOrWhiteSpace(found) ? found : "#" + id;
+            var count = i < drink.Counts.Length ? drink.Counts[i] : 1;
+
+            parts.Add(count > 1 ? Say(Words.Counted, name, count) : name);
+        }
+
+        return string.Join(Words.ListSeparator, parts);
     }
 }

@@ -14,17 +14,18 @@ Makes the Survival Codex show what you haven't unlocked yet: the real name and i
 
 ## Which tabs are covered
 
-Food, Dish, Plant, Prey, Craft, Furniture and Decor. The Mix Drinks tab is not covered yet, so its locked entries keep their ??? and get no list.
+Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.
 
 | Tab | What "How to get it" lists |
 | --- | --- |
 | Food | Stores that sell it before the disaster, places where it is in containers or on the ground, camps, phone contacts and strangers that trade it, events and zombie waves that reward it, Aid Platform commissions, the plant to harvest and the food to cut up. |
 | Dish | The ingredients of up to three recipes that make the dish, the Cooking proficiency level it needs, and the Survival Planning card or Codex milestone that unlocks the recipe. |
 | Plant | The seed it grows from, and where that seed comes from. |
-| Prey | The traps that catch it, the animals that wander into your home, and anywhere else it turns up. |
+| Prey | The traps that catch it, whether you can catch one running around, and anywhere else it turns up. |
 | Craft | The materials, the Crafting, Defense, Planting or Trapping proficiency level the recipe needs, and the event, Survival Planning card or Codex milestone that unlocks it. |
 | Furniture | Where its package is sold before the disaster or found, and the workbench recipe that makes it with what that recipe needs. |
 | Decor | What the game says about where the wallpaper or flooring comes from, and the workbench recipe that makes it with what that recipe needs. |
+| Mix Drinks | What goes in at the Bar Counter and how many of each, and how to serve the drink. |
 
 ## Known issues and limits
 
@@ -39,7 +40,7 @@ Checklist adds nothing to your save and does not edit game files. You can remove
 
 ## Requirements
 
-- Survival Log 1.2.24311. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24330. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - **Exiled's Toolkit** 0.19.0 or newer. Checklist does not load without it.
 - Optional: [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer, for the `Open in Field Guide` link.
@@ -58,7 +59,7 @@ Delete `Checklist.dll` from the `BepInEx\plugins` folder. For a clean slate, als
 
 ## Troubleshooting
 
-Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.1 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
+Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.3 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
 
 If the Codex looks the same as before, make sure at least one of the three settings is `true`. If icons show but names or the list do not, look for `the guide is ready` in the log. Names and the list are put together a few seconds after the game loads.
 

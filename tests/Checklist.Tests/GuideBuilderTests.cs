@@ -180,15 +180,18 @@ public class GuideBuilderTests
         Assert.Equal(new[] { "Reward for driving off a zombie wave" }, Lines(Guide.Food, Bread));
     }
 
+    // Since 1.2 the animals that run around show up on trips and in some places before the disaster too, not only at
+    // home, and catching one counts for its prey entry wherever it is.
     [Fact]
-    public void Prey_lists_its_traps_and_the_animal_that_wanders_in()
+    public void Prey_lists_its_traps_and_the_animals_seen_running_around()
     {
         _tables.Items[Mouse] = Item(Mouse, "Mouse", category: 20, prey: 1);
         _tables.Traps.Add(new TrapRow(1, "Simple Mousetrap", Ids(Mouse)));
         _tables.Traps.Add(new TrapRow(2, "Live Capture Cage", Ids(Mouse, 30001)));
         _tables.Visitors.Add(new VisitorRow("House Mouse", Mouse));
 
-        Assert.Equal(new[] { "Catch with a trap: Simple Mousetrap, Live Capture Cage", "Catch one that wanders into your home: House Mouse" }, Lines(Guide.Prey, Mouse));
+        Assert.Equal(new[] { "Catch with a trap: Simple Mousetrap, Live Capture Cage", "Catch one running around: House Mouse" }, Lines(Guide.Prey, Mouse));
+        Assert.Equal(new[] { "陷阱捕获：Simple Mousetrap, Live Capture Cage", "抓住跑来跑去的动物：House Mouse" }, Lines(Guide.Prey, Mouse, isChinese: true));
         Assert.False(GuideBuilder.Build(_tables, false).Tab(Guide.Food).ContainsKey(Mouse));
     }
 
@@ -394,6 +397,65 @@ public class GuideBuilderTests
         // A nameless entry sends no name, so the page keeps its ??? instead of showing a blank.
         Assert.False(guide.Names(Guide.Dish).ContainsKey(2006));
         Assert.False(guide.Names(Guide.Decor).ContainsKey(14));
+    }
+
+    // The Bar Counter knows a drink by the ingredients poured in. The amounts and the serving style decide how good it
+    // turns out, so the lines give the whole recipe: each ingredient with how many it takes, then how to serve it.
+    [Fact]
+    public void A_drink_lists_its_ingredients_with_amounts_and_how_to_serve_it()
+    {
+        Drinks();
+
+        Assert.Equal(new[] { "Mix at a Bar Counter: Whisky, Soda Water x2", "Serve it: Add Ice" }, Lines(Guide.Bartend, 1));
+        Assert.Equal(new[] { "在调酒台调制：Whisky, Soda Water x2", "饮用方式：加冰" }, Lines(Guide.Bartend, 1, isChinese: true));
+        Assert.Equal(new[] { "Mix at a Bar Counter: Yellow Wine x3", "Serve it: Warm" }, Lines(Guide.Bartend, 25));
+        Assert.Equal("Whiskey Highball", GuideBuilder.Build(_tables, false).Names(Guide.Bartend)[1]);
+    }
+
+    // The serving style is the recipe's Finish value, in the order the Bar Counter lists them.
+    [Theory]
+    [InlineData(0, "Neat", "直饮")]
+    [InlineData(1, "Add Ice", "加冰")]
+    [InlineData(2, "Ice Shaken", "冰摇")]
+    [InlineData(3, "Warm", "温热")]
+    public void Each_serving_style_is_named_the_way_the_bar_counter_names_it(int finish, string en, string zh)
+    {
+        _tables.BartendIngredients[1] = "Whisky";
+        _tables.Drinks.Add(new DrinkRow(1, "Drink", Ids(1), Ids(1), finish));
+
+        Assert.Equal("Serve it: " + en, Lines(Guide.Bartend, 1)[1]);
+        Assert.Equal("饮用方式：" + zh, Lines(Guide.Bartend, 1, isChinese: true)[1]);
+    }
+
+    [Fact]
+    public void A_drink_with_no_ingredients_or_serving_style_the_guide_knows_says_so()
+    {
+        _tables.Drinks.Add(new DrinkRow(2, "Odd Drink", Array.Empty<int>(), Array.Empty<int>(), 9));
+        _tables.Drinks.Add(new DrinkRow(3, "Unknown Mix", Ids(40), Ids(2), 9));
+
+        Assert.Equal(new[] { "The game's data doesn't say how to get this." }, Lines(Guide.Bartend, 2));
+        Assert.Equal(new[] { "Mix at a Bar Counter: #40 x2" }, Lines(Guide.Bartend, 3));
+    }
+
+    [Fact]
+    public void Feed_has_no_entries_and_drinks_stay_off_the_other_tabs()
+    {
+        Drinks();
+
+        var guide = GuideBuilder.Build(_tables, false);
+
+        Assert.Empty(guide.Tab(Guide.Feed));
+        Assert.Equal(new[] { 1, 25 }, guide.Tab(Guide.Bartend).Keys.OrderBy(id => id));
+        Assert.Equal(new[] { Bread }, guide.Tab(Guide.Food).Keys);
+    }
+
+    private void Drinks()
+    {
+        _tables.BartendIngredients[1] = "Whisky";
+        _tables.BartendIngredients[6] = "Yellow Wine";
+        _tables.BartendIngredients[7] = "Soda Water";
+        _tables.Drinks.Add(new DrinkRow(1, "Whiskey Highball", Ids(1, 7), Ids(1, 2), 1));
+        _tables.Drinks.Add(new DrinkRow(25, "Warm Yellow Wine", Ids(6), Ids(3), 3));
     }
 
     [Fact]

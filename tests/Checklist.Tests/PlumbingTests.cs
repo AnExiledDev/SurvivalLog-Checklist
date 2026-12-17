@@ -10,13 +10,14 @@ public class PlumbingTests
     [Theory]
     [InlineData("slmod|checklist|need|0|1", 0, 1)]
     [InlineData("slmod|checklist|need|6|42", 6, 42)]
+    [InlineData("slmod|checklist|need|8|1", 8, 1)]
     public void A_need_message_names_its_tab_and_the_guide_it_is_for(string message, int tab, int stamp)
     {
         Assert.Equal(new PageCommand.Need(tab, stamp), PageCommand.Parse(message));
     }
 
     [Theory]
-    [InlineData("slmod|checklist|need|7|1")]
+    [InlineData("slmod|checklist|need|9|1")]
     [InlineData("slmod|checklist|need|-1|1")]
     [InlineData("slmod|checklist|need|1")]
     [InlineData("slmod|checklist|need|a|1")]

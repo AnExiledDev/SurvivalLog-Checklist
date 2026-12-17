@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- The Mix Drinks tab is covered now. A locked drink shows its name, and the list says what to mix at a Bar Counter, how many of each, and how to serve it.
+- Prey: the list now says to catch the animals you see running around. They turn up on trips and in some places before the disaster too.
+- Made for Survival Log 1.2.24330.
+
 ## 0.1.2
 
 - Made for Survival Log 1.2.24311.

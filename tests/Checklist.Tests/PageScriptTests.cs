@@ -90,11 +90,11 @@ public class PageScriptTests
     }
 
     /// <summary>
-    /// The guide covers Food to Decor. On the Bartend tab, which sits where Feed would be when Feed is empty, and on a
-    /// mod's tab, the page asks for nothing and leaves the names as the game draws them.
+    /// The guide has nothing for Feed, which holds no entries in this game version, or for a mod's tab. On those the
+    /// page asks for nothing and leaves the names as the game draws them.
     /// </summary>
     [Theory]
-    [InlineData("8", "[1, 2, 3, 4, 5, 6, 7, 9]")]
+    [InlineData("7", "[1, 2, 3, 4, 5, 6, 7, 8, 9]")]
     [InlineData("'mod'", "[1, 2, 3, 4, 5, 6, 7, 8, 9, 'mod']")]
     [InlineData("'mod'", "[1, 2, 3, 4, 5, 6, 7, 'mod']")]
     public void A_tab_the_guide_has_nothing_for_asks_for_nothing_and_keeps_the_question_marks(string tab, string shown)
@@ -106,6 +106,26 @@ public class PageScriptTests
         Assert.Equal("???|Crackers|???", Text("codex.names()"));
         Assert.Equal("???", Text("codex.detailName()"));
         Assert.Null(_engine.Evaluate("codex.block()").ToObject());
+    }
+
+    /// <summary>
+    /// Mix Drinks is category 9, guide tab 8. With Feed hidden it sits eighth in the row, where Feed would be, and the
+    /// page still asks for the drink lines.
+    /// </summary>
+    [Fact]
+    public void The_mix_drinks_tab_gets_its_names_and_lines_with_feed_hidden()
+    {
+        Run(AllOn + "var codex = openCodex(foods(), [1, 2, 3, 4, 5, 6, 7, 9]); window.__slchecklist.lines(0, 1, {}, foodNames());");
+        Run("codex.load(8, [entry(1, '', false), entry(2, 'Whiskey Cola', true)]); codex.select(1); tick();");
+
+        Assert.Equal(new[] { "slmod|checklist|need|8|1" }, Posted());
+
+        Run("window.__slchecklist.lines(8, 1, {'1': ['Mix at a Bar Counter: Whisky, Soda Water x2', 'Serve it: Add Ice']}, {'1': 'Whiskey Highball'}); settle();");
+
+        Assert.Equal("Whiskey Highball|Whiskey Cola", Text("codex.names()"));
+        Assert.Equal("Whiskey Highball", Text("codex.detailName()"));
+        Assert.Equal("Mix at a Bar Counter: Whisky, Soda Water x2|Serve it: Add Ice", Text("codex.blockLines()"));
+        Assert.StartsWith("Mix drinks to obtain this entry", Text("codex.detail.querySelector('.detail-locked-hint').textContent"));
     }
 
     [Fact]
