@@ -42,6 +42,11 @@ public static class Words
     public static readonly Phrase UnlockedByCard = new("Recipe unlocked by the Survival Planning card: {0}", "生存规划卡解锁配方：{0}");
     public static readonly Phrase UnlockedByMilestone = new("Recipe unlocked by the Codex milestone: {0}", "图鉴里程碑解锁配方：{0}");
     public static readonly Phrase MilestoneGoal = new("{0} ({1})", "{0}（{1}）");
+    public static readonly Phrase UnlockedByBook = new("Recipe unlocked by reading: {0}", "阅读解锁配方：{0}");
+    public static readonly Phrase ShownByBook = new("The recipe shows up after reading: {0}", "阅读后配方出现：{0}");
+    public static readonly Phrase PlanCost = new("Buy the recipe in Furniture Planning for {0} Survival Points", "在家具规划花 {0} 生存点购买配方");
+    public static readonly Phrase PlanAfter = new("Get these recipes first: {0}", "先获得这些配方：{0}");
+    public static readonly Phrase PlanNeedsLevel = new("Furniture Planning sells it from {0} proficiency Lv{1}", "{0}熟练度 Lv{1} 起可在家具规划购买");
 
     public static readonly Phrase Crafting = new("Crafting", "制造");
     public static readonly Phrase Planting = new("Planting", "种植");

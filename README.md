@@ -19,10 +19,10 @@ Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.
 | Tab | What "How to get it" lists |
 | --- | --- |
 | Food | Stores that sell it before the disaster, places where it is in containers or on the ground, camps, phone contacts and strangers that trade it, events and zombie waves that reward it, Aid Platform commissions, the plant to harvest and the food to cut up. |
-| Dish | The ingredients of up to three recipes that make the dish, the Cooking proficiency level it needs, and the Survival Planning card or Codex milestone that unlocks the recipe. |
+| Dish | The ingredients of up to three recipes that make the dish, the Cooking proficiency level it needs, and the Survival Planning card, Codex milestone or recipe book that unlocks the recipe. |
 | Plant | The seed it grows from, and where that seed comes from. |
 | Prey | The traps that catch it, whether you can catch one running around, and anywhere else it turns up. |
-| Craft | The materials, the Crafting, Defense, Planting or Trapping proficiency level the recipe needs, and the event, Survival Planning card or Codex milestone that unlocks it. |
+| Craft | The materials, the Crafting, Defense, Planting or Trapping proficiency level the recipe needs, and the event, Survival Planning card, Codex milestone or recipe book that unlocks it. On a Winter save, a recipe sold in Furniture Planning shows its price in Survival Points, the recipes you need first and the level Furniture Planning wants, in place of the level lines. |
 | Furniture | Where its package is sold before the disaster or found, and the workbench recipe that makes it with what that recipe needs. |
 | Decor | What the game says about where the wallpaper or flooring comes from, and the workbench recipe that makes it with what that recipe needs. |
 | Mix Drinks | What goes in at the Bar Counter and how many of each, and how to serve the drink. |
@@ -35,6 +35,7 @@ Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.
 - A few workbench recipes, such as robot parts, show their materials and nothing else, because the game's data does not say what unlocks them.
 - Two foods (Food Supply Box and Cup of Hot Water) and the Fueled Stove have no source in the game's data, and their list says so.
 - A place is listed even if the item is rare there. The list does not show odds.
+- A recipe book is named, but the list does not say where to find the book.
 
 Checklist adds nothing to your save and does not edit game files. You can remove it at any time.
 

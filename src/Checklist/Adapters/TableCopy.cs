@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Checklist.Core;
 using ExiledToolkit.Game;
 using GameCore.HotUpdate;
+using Il2CppInterop.Runtime.InteropTypes;
 using GameList = Il2CppSystem.Collections.Generic.List<int>;
 
 namespace Checklist.Adapters;
@@ -15,9 +16,13 @@ namespace Checklist.Adapters;
 /// </summary>
 internal static class TableCopy
 {
-    /// <summary>True once the game has loaded the tables the copy starts from.</summary>
+    /// <summary>
+    /// True once the game has finished loading its tables. The wave reward tiers are the last thing the game sets up,
+    /// after every table and the text maps, so other mods that add rows while the game loads are done by then too.
+    /// </summary>
     public static bool IsLoaded(ConfigManager config) =>
-        config._Config_Item_Dict is { Count: > 0 } && config._Config_Furniture_Dict is { Count: > 0 } && config._Config_ProductionList_Dict is { Count: > 0 };
+        config._towerWaveRewardTiers is not null && config._Config_Item_Dict is { Count: > 0 } && config._Config_Furniture_Dict is { Count: > 0 } &&
+        config._Config_ProductionList_Dict is { Count: > 0 };
 
     /// <summary>
     /// The game's text map for the language, or zero while it is not loaded. The game loads the English and Chinese maps
@@ -43,9 +48,11 @@ internal static class TableCopy
 
         if (config._Config_Item_Dict is { } items)
         {
-            foreach (var row in items.Values)
+            foreach (var row in Rows(items))
             {
                 tables.Items[row.ID] = new ItemRow(row.ID, ItemName(row), row.Category, row.InCodex, row.Prey_Rarity, row.Plant, row.TargetFurnitureID, row.CutProductId);
+
+                if (ReadBook(config, row) is { } book) tables.Books.Add(book);
 
                 yield return true;
             }
@@ -53,7 +60,7 @@ internal static class TableCopy
 
         if (config._Config_Furniture_Dict is { } furniture)
         {
-            foreach (var row in furniture.Values)
+            foreach (var row in Rows(furniture))
             {
                 tables.Furniture[row.ID] = new FurnitureRow(row.ID, Text(row.Name), row.InCodex,
                     new[] { row.LootRandomGroupId, row.LootRandomGroupId_P1, row.LootRandomGroupId_P2, row.LootRandomGroupId_P3, row.LootRandomGroupId_P4 });
@@ -64,7 +71,7 @@ internal static class TableCopy
 
         if (config._Config_Plant_Dict is { } plants)
         {
-            foreach (var row in plants.Values)
+            foreach (var row in Rows(plants))
             {
                 tables.Plants[row.ID] = new PlantRow(row.ID, Text(row.Name), row.InCodex, Join(row.Gain, row.Perfect_Gain, row.Gain_Seed));
 
@@ -74,7 +81,7 @@ internal static class TableCopy
 
         if (config._Config_ProductionList_Dict is { } crafts)
         {
-            foreach (var row in crafts.Values)
+            foreach (var row in Rows(crafts))
             {
                 tables.Crafts[row.ID] = new CraftRow(row.ID, Text(row.ShopName), row.InCodex, Ints(row.MaterialList), Join(row.ProductID, row.perfect_item_id), row.show_level, row.craft_level);
 
@@ -84,7 +91,7 @@ internal static class TableCopy
 
         if (config._Config_CookingRecipe_Dict is { } dishes)
         {
-            foreach (var row in dishes.Values)
+            foreach (var row in Rows(dishes))
             {
                 tables.Dishes[row.ID] = new DishRow(row.ID, Text(row.RecipeName), Ints(row.TagCombo), Ints(row.SpecificItems), row.NormalItemID, row.show_level, row.craft_level);
 
@@ -94,7 +101,7 @@ internal static class TableCopy
 
         if (config._Config_RenovationStyle_Dict is { } styles)
         {
-            foreach (var row in styles.Values)
+            foreach (var row in Rows(styles))
             {
                 tables.Styles.Add(new StyleRow(row.ID, row.ItemId, Text(row.SourceText)));
 
@@ -104,7 +111,7 @@ internal static class TableCopy
 
         if (config._Config_Shop_Dict is { } shops)
         {
-            foreach (var row in shops.Values)
+            foreach (var row in Rows(shops))
             {
                 tables.Shops[row.ID] = new StockRow(row.ID, Ints(row.ItemIdList), Ints(row.RandomID));
 
@@ -114,7 +121,7 @@ internal static class TableCopy
 
         if (config._Config_ShopFurniture_Dict is { } furnitureShops)
         {
-            foreach (var row in furnitureShops.Values)
+            foreach (var row in Rows(furnitureShops))
             {
                 tables.FurnitureShops[row.ID] = new StockRow(row.ID, Ints(row.ItemIdList), Ints(row.RandomID));
 
@@ -124,7 +131,7 @@ internal static class TableCopy
 
         if (config._Config_Package_Dict is { } packages)
         {
-            foreach (var row in packages.Values)
+            foreach (var row in Rows(packages))
             {
                 tables.Packages[row.ID] = new StockRow(row.ID, Ints(row.ItemIdList), Ints(row.RandomID));
 
@@ -134,7 +141,7 @@ internal static class TableCopy
 
         if (config._Config_RandomGroup_Dict is { } groups)
         {
-            foreach (var row in groups.Values)
+            foreach (var row in Rows(groups))
             {
                 tables.Groups[row.ID] = Ints(row.IdList);
 
@@ -144,7 +151,7 @@ internal static class TableCopy
 
         if (config._Config_GuidanceFurniture_Dict is { } placements)
         {
-            foreach (var row in placements.Values)
+            foreach (var row in Rows(placements))
             {
                 tables.Placements.Add(new PlacementRow(row.FurnitureId, row.MapPointID, row.ShopID, row.BuildShopID, row.PackageID,
                     Join(row.ItemIdList, row.ItemIdList_P1, row.ItemIdList_P2, row.ItemIdList_P3, row.ItemIdList_P4)));
@@ -155,7 +162,7 @@ internal static class TableCopy
 
         if (config._Config_MapPoint_Dict is { } places)
         {
-            foreach (var row in places.Values)
+            foreach (var row in Rows(places))
             {
                 tables.Places[row.ID] = new PlaceRow(row.ID, Text(row.Name), row.PointCategory, row.Type, row.ChapterID, row.ShelfShopId, Ints(row.GroundLootAnchors));
 
@@ -165,7 +172,7 @@ internal static class TableCopy
 
         if (config._Config_GroundLoot_Dict is { } groundLoot)
         {
-            foreach (var row in groundLoot.Values)
+            foreach (var row in Rows(groundLoot))
             {
                 tables.GroundLoot[row.ID] = row.RandomGroupId;
 
@@ -175,7 +182,7 @@ internal static class TableCopy
 
         if (config._Config_RewardSet_Dict is { } rewards)
         {
-            foreach (var row in rewards.Values)
+            foreach (var row in Rows(rewards))
             {
                 tables.Rewards[row.ID] = new RewardRow(row.ID, row.Source ?? "", Ints(row.ItemChange), Ints(row.ItemPackage), row.RandomGroupId,
                     Ints(row.ShowProductionList), Ints(row.UnlockProductionCraft), Ints(row.UnlockCookingCraft));
@@ -186,7 +193,7 @@ internal static class TableCopy
 
         if (config._Config_Event_Dict is { } events)
         {
-            foreach (var row in events.Values)
+            foreach (var row in Rows(events))
             {
                 // Most events hand out nothing; their names are never shown, so they are not looked up.
                 var hasReward = row.StartRewardSetId > 0 || row.RewardSetId > 0 || row.ExpiredRewardSetId > 0;
@@ -199,7 +206,7 @@ internal static class TableCopy
 
         if (config._Config_CodexMilestone_Dict is { } milestones)
         {
-            foreach (var row in milestones.Values)
+            foreach (var row in Rows(milestones))
             {
                 tables.Milestones.Add(new MilestoneRow(row.ID, Text(row.Name), Text(row.Des), row.RewardType, row.RewardId));
 
@@ -209,7 +216,7 @@ internal static class TableCopy
 
         if (config._Config_Trap_Dict is { } traps)
         {
-            foreach (var row in traps.Values)
+            foreach (var row in Rows(traps))
             {
                 tables.Traps.Add(new TrapRow(row.ID, Text(row.Name), Ints(row.Prey_Id)));
 
@@ -219,7 +226,7 @@ internal static class TableCopy
 
         if (config._Config_SceneRat_Dict is { } visitors)
         {
-            foreach (var row in visitors.Values)
+            foreach (var row in Rows(visitors))
             {
                 tables.Visitors.Add(new VisitorRow(Text(row.SceneRatName), row.PreyItemId));
 
@@ -229,7 +236,7 @@ internal static class TableCopy
 
         if (config._Config_StrangerStock_Dict is { } traderStocks)
         {
-            foreach (var row in traderStocks.Values)
+            foreach (var row in Rows(traderStocks))
             {
                 tables.TraderStocks.Add(Ints(row.ItemIdList));
 
@@ -239,7 +246,7 @@ internal static class TableCopy
 
         if (config._Config_SMS_Dict is { } texts)
         {
-            foreach (var row in texts.Values)
+            foreach (var row in Rows(texts))
             {
                 if (row.ShelfShopId > 0) tables.PhoneShops.Add(row.ShelfShopId);
 
@@ -249,7 +256,7 @@ internal static class TableCopy
 
         if (config._Config_AidCommission_Dict is { } commissions)
         {
-            foreach (var row in commissions.Values)
+            foreach (var row in Rows(commissions))
             {
                 tables.AidRewards.Add(Ints(row.RewardItemIds));
 
@@ -259,7 +266,7 @@ internal static class TableCopy
 
         if (config._Config_TowerWaveReward_Dict is { } waveRewards)
         {
-            foreach (var row in waveRewards.Values)
+            foreach (var row in Rows(waveRewards))
             {
                 tables.WaveRewards.Add(row.RewardSetId);
 
@@ -269,7 +276,7 @@ internal static class TableCopy
 
         if (config._Config_EndlessTier_Dict is { } tiers)
         {
-            foreach (var row in tiers.Values)
+            foreach (var row in Rows(tiers))
             {
                 tables.WaveRewards.AddRange(Ints(row.WaveRewardSetIds));
 
@@ -279,7 +286,7 @@ internal static class TableCopy
 
         if (config._Config_FoodType_Dict is { } foodTags)
         {
-            foreach (var row in foodTags.Values)
+            foreach (var row in Rows(foodTags))
             {
                 tables.FoodTags[row.ID] = Text(row.Name);
 
@@ -289,7 +296,7 @@ internal static class TableCopy
 
         if (config._Config_BartendIngredient_Dict is { } ingredients)
         {
-            foreach (var row in ingredients.Values)
+            foreach (var row in Rows(ingredients))
             {
                 tables.BartendIngredients[row.ID] = Text(row.Name);
 
@@ -299,7 +306,7 @@ internal static class TableCopy
 
         if (config._Config_BartendRecipe_Dict is { } drinks)
         {
-            foreach (var row in drinks.Values)
+            foreach (var row in Rows(drinks))
             {
                 tables.Drinks.Add(new DrinkRow(row.ID, Text(row.Name), Ints(row.PartIds), Ints(row.PartCounts), row.Finish));
 
@@ -309,7 +316,7 @@ internal static class TableCopy
 
         if (config._Config_Talent_Dict is { } cards && config._Config_Buff_Dict is { } buffs && config._Config_Effect_Dict is { } effects)
         {
-            foreach (var row in cards.Values)
+            foreach (var row in Rows(cards))
             {
                 if (buffs.TryGetValue(row.BuffID, out var buff) && buff != null && effects.TryGetValue(buff.EffectConfigId, out var effect) && effect != null &&
                     effect.ConfigName == CardUnlock.EffectName)
@@ -325,24 +332,62 @@ internal static class TableCopy
 
         if (config._Config_TrapLv_Dict is { } trapLevels)
         {
-            foreach (var row in trapLevels.Values) tables.Levels.Add(new LevelRow(Skill.Trapping, row.Lv, Ints(row.unlock_recipes)));
+            foreach (var row in Rows(trapLevels)) tables.Levels.Add(new LevelRow(Skill.Trapping, row.Lv, Ints(row.unlock_recipes)));
 
             yield return true;
         }
 
         if (config._Config_PlantLv_Dict is { } plantLevels)
         {
-            foreach (var row in plantLevels.Values) tables.Levels.Add(new LevelRow(Skill.Planting, row.Lv, Ints(row.unlock_recipes)));
+            foreach (var row in Rows(plantLevels)) tables.Levels.Add(new LevelRow(Skill.Planting, row.Lv, Ints(row.unlock_recipes)));
 
             yield return true;
         }
 
         if (config._Config_DefenseLv_Dict is { } defenseLevels)
         {
-            foreach (var row in defenseLevels.Values) tables.Levels.Add(new LevelRow(Skill.Defense, row.Lv, Ints(row.unlock_recipes)));
+            foreach (var row in Rows(defenseLevels)) tables.Levels.Add(new LevelRow(Skill.Defense, row.Lv, Ints(row.unlock_recipes)));
 
             yield return true;
         }
+
+        if (config._Config_FurniturePlan_Dict is { } plan)
+        {
+            // Kind 0 is a recipe, keyed by its recipe id; the other kinds are upgrades, which the guide has no entry for.
+            foreach (var row in Rows(plan))
+            {
+                if (row.Kind == 0) tables.Plan[row.ID] = new PlanRow(row.ID, row.Cost, Ints(row.PreId));
+            }
+
+            foreach (var (recipe, gate) in PlanBuyGates.Read(config.TryGet_Config_GlobalSetting(PlanBuyGates.SettingKey)?.Params3)) tables.BuyGates[recipe] = gate;
+
+            yield return true;
+        }
+    }
+
+    /// <summary>The recipe book an item is, found the way the game's AE_ReadUnlockBook.GetUnlockBookEffect finds it.</summary>
+    private static BookRow? ReadBook(ConfigManager config, Config_Item item)
+    {
+        if (item.UseAction <= 0 || config._Config_Action_Dict is not { } actions || config._Config_Effect_Dict is not { } effects) return null;
+
+        if (!actions.TryGetValue(item.UseAction, out var action) || action == null || action.EffectConfigID <= 0) return null;
+
+        if (!effects.TryGetValue(action.EffectConfigID, out var effect) || effect == null || effect.ConfigName != BookUnlock.EffectName) return null;
+
+        return BookUnlock.Read(item.ID, effect.StrValue0, effect.StrValue1);
+    }
+
+    /// <summary>
+    /// A table's rows, copied out at once. The copy walks over many frames, and another mod can still add rows to a
+    /// table then, which breaks a walk over the table itself.
+    /// </summary>
+    private static List<T> Rows<T>(Il2CppSystem.Collections.Generic.Dictionary<int, T> table) where T : Il2CppObjectBase
+    {
+        var rows = new List<T>(table.Count);
+
+        foreach (var row in table.Values) rows.Add(row);
+
+        return rows;
     }
 
     private static int[] Ints(GameList? list)

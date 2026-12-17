@@ -151,5 +151,34 @@ public class PlumbingTests
         Assert.Null(CardUnlock.Read(" ", "Production", "5"));
     }
 
+    /// <summary>
+    /// The table copy runs over many frames while other mods can still add rows, so it waits for the game's last load
+    /// step and walks a copy of each table's rows, never the table itself. The adapter is not built into the tests, so
+    /// this reads its source.
+    /// </summary>
+    [Fact]
+    public void The_table_copy_waits_for_the_load_to_finish_and_never_walks_a_live_table()
+    {
+        var source = AdapterSource("TableCopy.cs");
+
+        if (source == null) return;
+
+        Assert.Contains("config._towerWaveRewardTiers is not null", source);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"\.Values\b"));
+        Assert.Contains("foreach (var row in table.Values) rows.Add(row);", source);
+    }
+
+    private static string? AdapterSource(string file)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            var path = Path.Combine(dir.FullName, "src", "Checklist", "Adapters", file);
+
+            if (File.Exists(path)) return File.ReadAllText(path);
+        }
+
+        return null;
+    }
+
     private static string[] Calls(string prefix) => Enumerable.Range(0, Guide.TabCount).Select(tab => prefix + tab).ToArray();
 }

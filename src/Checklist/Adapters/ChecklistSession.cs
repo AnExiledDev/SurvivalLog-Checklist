@@ -42,6 +42,7 @@ internal sealed class ChecklistSession
     private IntPtr _tablesBuilt;
     private string _languageBuilt = "";
     private IntPtr _mapBuilt;
+    private bool _isWinterBuilt;
     private SlicedJob? _copy;
     private GameTables? _copying;
     private Task<string[]>? _writing;
@@ -129,8 +130,9 @@ internal sealed class ChecklistSession
     }
 
     /// <summary>
-    /// Every couple of seconds: a language switch resends the words, and tables the game loaded afresh, a new language
-    /// or a new text map start the guide again. Nothing is built until the language's text map is loaded. Read here, not every frame: the language comes back as a new string each time.
+    /// Every couple of seconds: a language switch resends the words, and tables the game loaded afresh, a new language,
+    /// a new text map or a switch between Autumn and Winter saves start the guide again. Nothing is built until the
+    /// language's text map is loaded. Read here, not every frame: the language comes back as a new string each time.
     /// </summary>
     private void Check()
     {
@@ -151,12 +153,14 @@ internal sealed class ChecklistSession
 
         var tables = config._Config_Item_Dict.Pointer;
         var map = TableCopy.LanguageMap(config, _isChinese);
+        var isWinter = GameKey.IsCurrentWinterSave;
 
-        if (map == IntPtr.Zero || (tables == _tablesBuilt && language == _languageBuilt && map == _mapBuilt)) return;
+        if (map == IntPtr.Zero || (tables == _tablesBuilt && language == _languageBuilt && map == _mapBuilt && isWinter == _isWinterBuilt)) return;
 
         _tablesBuilt = tables;
         _languageBuilt = language;
         _mapBuilt = map;
+        _isWinterBuilt = isWinter;
         _copying = new GameTables();
         _copy = new SlicedJob(TableCopy.Steps(config, _copying, _isChinese));
         _writingStamp = _guide.Begin();
@@ -188,7 +192,8 @@ internal sealed class ChecklistSession
         }
         catch (Exception ex)
         {
-            // The walk stops if the game swaps a table under it. Forget what was built so the next check starts over.
+            // Each table is copied before it is read, so this should not happen any more. It stays in case a table still changes.
+            // Forget what was built so the next check starts over.
             _copy = null;
             _copying = null;
             _tablesBuilt = IntPtr.Zero;
@@ -199,17 +204,18 @@ internal sealed class ChecklistSession
 
         var tables = _copying!;
         var isChinese = _isChinese;
+        var isWinter = _isWinterBuilt;
         var stamp = _writingStamp;
 
         _copy = null;
         _copying = null;
-        _writing = Task.Run(() => Write(tables, isChinese, stamp));
+        _writing = Task.Run(() => Write(tables, isChinese, isWinter, stamp));
     }
 
     /// <summary>Pure .NET work on the copied rows, so it runs off the game's thread.</summary>
-    private static string[] Write(GameTables tables, bool isChinese, int stamp)
+    private static string[] Write(GameTables tables, bool isChinese, bool isWinter, int stamp)
     {
-        var guide = GuideBuilder.Build(tables, isChinese);
+        var guide = GuideBuilder.Build(tables, isChinese, isWinter);
         var calls = new string[Guide.TabCount];
 
         for (var tab = 0; tab < calls.Length; tab++) calls[tab] = PageCalls.Lines(tab, stamp, guide.Tab(tab), guide.Names(tab));

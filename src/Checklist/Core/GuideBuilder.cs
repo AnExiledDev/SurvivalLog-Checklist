@@ -63,19 +63,24 @@ public sealed class GuideBuilder
     private const int MilestoneUnlocksDish = 1;
     private const int MilestoneUnlocksCraft = 2;
 
+    /// <summary>Furniture Planning never sells these (the game's FurniturePlanStoryOnly); the story hands them out.</summary>
+    private static readonly int[] StoryOnlyPlans = { 300, 301, 302, 431 };
+
     private static readonly SourceKind[] Kinds = (SourceKind[])Enum.GetValues(typeof(SourceKind));
 
     private readonly GameTables _tables;
     private readonly SourceIndex _sources;
     private readonly bool _isChinese;
+    private readonly bool _isWinterSave;
     private readonly Dictionary<int, NameSet> _craftUnlockEvents = new();
     private readonly Dictionary<int, NameSet> _craftShowEvents = new();
     private readonly Dictionary<int, NameSet> _dishUnlockEvents = new();
 
-    private GuideBuilder(GameTables tables, bool isChinese)
+    private GuideBuilder(GameTables tables, bool isChinese, bool isWinterSave)
     {
         _tables = tables;
         _isChinese = isChinese;
+        _isWinterSave = isWinterSave;
         _sources = SourceIndex.Build(tables);
 
         var events = new SourceIndex.RewardEvents(tables);
@@ -94,9 +99,10 @@ public sealed class GuideBuilder
         }
     }
 
-    public static Guide Build(GameTables tables, bool isChinese)
+    /// <summary>Winter saves sell some workbench recipes in Furniture Planning; Autumn saves keep the old level rules.</summary>
+    public static Guide Build(GameTables tables, bool isChinese, bool isWinterSave = false)
     {
-        var builder = new GuideBuilder(tables, isChinese);
+        var builder = new GuideBuilder(tables, isChinese, isWinterSave);
         var guide = new Guide();
 
         builder.AddItems(guide);
@@ -325,24 +331,24 @@ public sealed class GuideBuilder
     /// <summary>
     /// What it takes before the workbench lets the player make a recipe. The game asks, in this order: is it unlocked
     /// (an event, a card, a milestone, a level table), does a Defense level cover it, does the recipe name a Crafting
-    /// level. A recipe with none of those stays locked until something unlocks it.
+    /// level. A recipe with none of those stays locked until something unlocks it. On a Winter save a recipe with a
+    /// price in Furniture Planning skips the levels and is bought there instead (IsFurniturePlanPurchaseOnly).
     /// </summary>
     private void AddCraftGates(List<string> lines, CraftRow craft)
     {
-        foreach (var level in _tables.Levels)
-        {
-            if (Array.IndexOf(level.Recipes, craft.Id) >= 0) lines.Add(Say(Words.NeedsLevel, Words.SkillName(level.Skill).Pick(_isChinese), level.Level));
-        }
+        var plan = PlanPurchase(craft.Id);
 
-        if (craft.CraftLevel > 0) lines.Add(Say(Words.NeedsLevel, Words.Crafting.Pick(_isChinese), craft.CraftLevel));
+        if (plan != null) AddPlanLines(lines, plan);
+        else AddLevelLines(lines, craft);
 
         var unlockedBy = Names(_craftUnlockEvents, craft.Id);
 
         if (unlockedBy != null) lines.Add(Say(Words.UnlockedByEvent, List(unlockedBy.Names)));
 
         AddCardsAndMilestones(lines, craft.Id, isCooking: false);
+        AddBooks(lines, craft.Id, BookKind.Crafting, Words.UnlockedByBook);
 
-        if (craft.ShowLevel > 0 && craft.ShowLevel != craft.CraftLevel) lines.Add(Say(Words.ShownAtLevel, Words.Crafting.Pick(_isChinese), craft.ShowLevel));
+        if (plan == null && craft.ShowLevel > 0 && craft.ShowLevel != craft.CraftLevel) lines.Add(Say(Words.ShownAtLevel, Words.Crafting.Pick(_isChinese), craft.ShowLevel));
 
         var shownBy = Names(_craftShowEvents, craft.Id);
 
@@ -351,6 +357,55 @@ public sealed class GuideBuilder
 
     private static NameSet? Names(Dictionary<int, NameSet> byRecipe, int recipe) =>
         byRecipe.TryGetValue(recipe, out var names) && names.Names.Count > 0 ? names : null;
+
+    /// <summary>The recipe's Furniture Planning entry when this save sells it there, null when the levels apply.</summary>
+    private PlanRow? PlanPurchase(int recipe) =>
+        _isWinterSave && _tables.Plan.TryGetValue(recipe, out var plan) && plan.Cost > 0 ? plan : null;
+
+    private void AddLevelLines(List<string> lines, CraftRow craft)
+    {
+        foreach (var level in _tables.Levels)
+        {
+            if (Array.IndexOf(level.Recipes, craft.Id) >= 0) lines.Add(Say(Words.NeedsLevel, Words.SkillName(level.Skill).Pick(_isChinese), level.Level));
+        }
+
+        if (craft.CraftLevel > 0) lines.Add(Say(Words.NeedsLevel, Words.Crafting.Pick(_isChinese), craft.CraftLevel));
+    }
+
+    /// <summary>
+    /// What Furniture Planning wants before it sells the recipe (the game's IsFurniturePlanBuyableNow): the price, the
+    /// recipes before it in the plan, and a proficiency level for some. The few the story hands out are never sold.
+    /// </summary>
+    private void AddPlanLines(List<string> lines, PlanRow plan)
+    {
+        if (Array.IndexOf(StoryOnlyPlans, plan.Recipe) >= 0) return;
+
+        lines.Add(Say(Words.PlanCost, plan.Cost));
+
+        var before = new NameSet();
+
+        foreach (var id in plan.After)
+        {
+            if (_tables.Crafts.TryGetValue(id, out var craft)) before.Add(craft.Name);
+        }
+
+        if (before.Names.Count > 0) lines.Add(Say(Words.PlanAfter, List(before.Names)));
+
+        if (_tables.BuyGates.TryGetValue(plan.Recipe, out var gate)) lines.Add(Say(Words.PlanNeedsLevel, Words.SkillName(gate.Skill).Pick(_isChinese), gate.Level));
+    }
+
+    /// <summary>The recipe books of one kind that list the recipe.</summary>
+    private void AddBooks(List<string> lines, int recipe, BookKind kind, Phrase phrase)
+    {
+        var books = new NameSet();
+
+        foreach (var book in _tables.Books)
+        {
+            if (book.Kind == kind && Array.IndexOf(book.Recipes, recipe) >= 0) books.Add(ItemName(book.Item));
+        }
+
+        if (books.Names.Count > 0) lines.Add(Say(phrase, List(books.Names)));
+    }
 
     private void AddCardsAndMilestones(List<string> lines, int recipe, bool isCooking)
     {
@@ -430,6 +485,8 @@ public sealed class GuideBuilder
                 if (unlockedBy != null) lines.Add(Say(Words.UnlockedByEvent, List(unlockedBy.Names)));
 
                 AddCardsAndMilestones(lines, recipe.Id, isCooking: true);
+                AddBooks(lines, recipe.Id, BookKind.Cooking, Words.UnlockedByBook);
+                AddBooks(lines, recipe.Id, BookKind.ShowsCooking, Words.ShownByBook);
             }
 
             // The game names a dish by its recipe, or by the item it makes when the recipe has no name.

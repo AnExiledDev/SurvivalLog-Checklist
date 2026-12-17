@@ -35,6 +35,9 @@ public sealed class GameTables
     public readonly Dictionary<int, string> FoodTags = new();
     public readonly Dictionary<int, string> BartendIngredients = new();
     public readonly List<DrinkRow> Drinks = new();
+    public readonly Dictionary<int, PlanRow> Plan = new();
+    public readonly Dictionary<int, BuyGate> BuyGates = new();
+    public readonly List<BookRow> Books = new();
 }
 
 /// <summary>An item. Plant is the plant this seed grows, TargetFurniture the furniture this package installs, CutProduct what cutting it gives; 0 for none.</summary>
@@ -94,4 +97,28 @@ public enum Skill
     Cooking = 3,
     Trapping = 4,
     Defense = 6,
+}
+
+/// <summary>
+/// A workbench recipe in Furniture Planning. Cost is its price in Survival Points, 0 when it is not bought there, and
+/// After the plan entries that must be bought first.
+/// </summary>
+public sealed record PlanRow(int Recipe, int Cost, int[] After);
+
+/// <summary>The proficiency level Furniture Planning wants before it sells a recipe.</summary>
+public sealed record BuyGate(Skill Skill, int Level);
+
+/// <summary>A book that unlocks recipes when read.</summary>
+public sealed record BookRow(int Item, BookKind Kind, int[] Recipes);
+
+public enum BookKind
+{
+    /// <summary>Unlocks workbench recipes.</summary>
+    Crafting,
+
+    /// <summary>Unlocks cooking recipes.</summary>
+    Cooking,
+
+    /// <summary>Makes cooking recipes show up without unlocking them.</summary>
+    ShowsCooking,
 }

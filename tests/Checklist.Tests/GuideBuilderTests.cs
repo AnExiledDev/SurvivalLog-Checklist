@@ -287,6 +287,131 @@ public class GuideBuilderTests
     }
 
     [Fact]
+    public void On_a_winter_save_a_recipe_sold_in_furniture_planning_names_its_price_the_recipes_before_it_and_its_level_instead_of_the_level_tables()
+    {
+        PlannedSolarPanel();
+
+        Assert.Equal(new[]
+        {
+            "Buy the recipe in Furniture Planning for 25 Survival Points",
+            "Get these recipes first: Vase",
+            "Furniture Planning sells it from Crafting proficiency Lv3",
+            "Recipe unlocked by the event: Assemble Solar Panels",
+        }, GuideBuilder.Build(_tables, false, isWinterSave: true).Tab(Guide.Craft)[310]);
+        Assert.Contains("在家具规划花 25 生存点购买配方", GuideBuilder.Build(_tables, true, isWinterSave: true).Tab(Guide.Craft)[310]);
+    }
+
+    [Fact]
+    public void On_an_autumn_save_the_same_recipe_keeps_its_levels_and_furniture_planning_is_not_mentioned()
+    {
+        PlannedSolarPanel();
+
+        Assert.Equal(new[]
+        {
+            "Needs Defense proficiency Lv2",
+            "Needs Crafting proficiency Lv3",
+            "Recipe unlocked by the event: Assemble Solar Panels",
+            "The recipe shows up at Crafting proficiency Lv1",
+        }, Lines(Guide.Craft, 310));
+    }
+
+    [Fact]
+    public void A_recipe_furniture_planning_gives_away_or_the_story_hands_out_is_not_said_to_be_for_sale()
+    {
+        _tables.Crafts[311] = new CraftRow(311, "Rain Barrel", true, Array.Empty<int>(), Ids(5), 0, 2);
+        _tables.Plan[311] = new PlanRow(311, 0, Array.Empty<int>());
+        _tables.Crafts[300] = new CraftRow(300, "Small Flower Pot", true, Array.Empty<int>(), Ids(6), 0, 1);
+        _tables.Plan[300] = new PlanRow(300, 10, Ids(0));
+        _tables.Rewards[1] = Reward(1, unlockedCrafts: Ids(300));
+        _tables.Events.Add(new EventRow(66025, "A New Start", Ids(1, 0, 0)));
+
+        var crafts = GuideBuilder.Build(_tables, false, isWinterSave: true).Tab(Guide.Craft);
+
+        Assert.Equal(new[] { "Needs Crafting proficiency Lv2" }, crafts[311]);
+        Assert.Equal(new[] { "Recipe unlocked by the event: A New Start" }, crafts[300]);
+    }
+
+    [Fact]
+    public void A_recipe_book_names_itself_on_the_workbench_recipes_it_unlocks()
+    {
+        _tables.Items[3060] = Item(3060, "Container Gardening", inCodex: false);
+        _tables.Items[3074] = Item(3074, "Chinese Banquet", inCodex: false);
+        _tables.Crafts[370] = new CraftRow(370, "Rich Soil Pot", true, Array.Empty<int>(), Ids(5), 0, 0);
+        _tables.Books.Add(new BookRow(3060, BookKind.Crafting, Ids(370, 371)));
+        _tables.Books.Add(new BookRow(3074, BookKind.Cooking, Ids(370)));
+
+        Assert.Equal(new[] { "Recipe unlocked by reading: Container Gardening" }, Lines(Guide.Craft, 370));
+    }
+
+    [Fact]
+    public void A_cooking_book_unlocks_a_dish_and_a_book_that_only_shows_it_says_shown()
+    {
+        _tables.Items[3074] = Item(3074, "Chinese Banquet", inCodex: false);
+        _tables.Items[3081] = Item(3081, "Home Cooking Notes", inCodex: false);
+        _tables.Items[3060] = Item(3060, "Container Gardening", inCodex: false);
+        _tables.Dishes[1001] = new DishRow(1001, "Kung Pao Chicken", Array.Empty<int>(), Array.Empty<int>(), 0, 0, 0);
+        _tables.Dishes[1002] = new DishRow(1002, "Fried Rice", Array.Empty<int>(), Array.Empty<int>(), 0, 0, 0);
+        _tables.Books.Add(new BookRow(3074, BookKind.Cooking, Ids(1001)));
+        _tables.Books.Add(new BookRow(3081, BookKind.ShowsCooking, Ids(1002)));
+        _tables.Books.Add(new BookRow(3060, BookKind.Crafting, Ids(1001, 1002)));
+
+        var dishes = GuideBuilder.Build(_tables, false).Tab(Guide.Dish);
+
+        Assert.Equal(new[] { "Recipe unlocked by reading: Chinese Banquet" }, dishes[1001]);
+        Assert.Equal(new[] { "The recipe shows up after reading: Home Cooking Notes" }, dishes[1002]);
+    }
+
+    [Theory]
+    [InlineData("Production", BookKind.Crafting)]
+    [InlineData("Cooking", BookKind.Cooking)]
+    [InlineData("CookingShow", BookKind.ShowsCooking)]
+    public void A_book_effect_reads_its_kind_and_recipe_ids_the_way_the_game_does(string kind, BookKind expected)
+    {
+        var book = BookUnlock.Read(3060, kind, " 370; 0;x;371 ");
+
+        Assert.NotNull(book);
+        Assert.Equal(expected, book.Kind);
+        Assert.Equal(new[] { 370, 371 }, book.Recipes);
+    }
+
+    [Theory]
+    [InlineData("Talent", "10011")]
+    [InlineData("production", "370")]
+    [InlineData("Production", "")]
+    [InlineData(null, "370")]
+    public void Card_books_unknown_kinds_and_books_with_no_recipes_are_left_out(string? kind, string recipes)
+    {
+        Assert.Null(BookUnlock.Read(3087, kind, recipes));
+    }
+
+    [Fact]
+    public void The_buy_gate_setting_maps_each_track_to_its_proficiency_and_a_later_entry_wins()
+    {
+        var gates = PlanBuyGates.Read("1:3:205|310;2:2:370;4:2:402;5:4:90002;3:2:999;1:0:1;bad;1:4:205");
+
+        Assert.Equal(new BuyGate(Skill.Crafting, 4), gates[205]);
+        Assert.Equal(new BuyGate(Skill.Crafting, 3), gates[310]);
+        Assert.Equal(new BuyGate(Skill.Planting, 2), gates[370]);
+        Assert.Equal(new BuyGate(Skill.Defense, 2), gates[402]);
+        Assert.Equal(new BuyGate(Skill.Trapping, 4), gates[90002]);
+        Assert.False(gates.ContainsKey(999));
+        Assert.False(gates.ContainsKey(1));
+        Assert.Empty(PlanBuyGates.Read(null));
+    }
+
+    /// <summary>Recipe 310 as the 1.2 tables have it: on the Defense table, a Crafting level, a plan price and a buy gate.</summary>
+    private void PlannedSolarPanel()
+    {
+        _tables.Crafts[309] = new CraftRow(309, "Vase", true, Array.Empty<int>(), Ids(6), 0, 0);
+        _tables.Crafts[310] = new CraftRow(310, "Large Solar Panel", true, Array.Empty<int>(), Ids(5), 1, 3);
+        _tables.Levels.Add(new LevelRow(Skill.Defense, 2, Ids(310)));
+        _tables.Plan[310] = new PlanRow(310, 25, Ids(309, 0));
+        _tables.BuyGates[310] = new BuyGate(Skill.Crafting, 3);
+        _tables.Rewards[1] = Reward(1, unlockedCrafts: Ids(310));
+        _tables.Events.Add(new EventRow(40421, "Assemble Solar Panels", Ids(1, 0, 0)));
+    }
+
+    [Fact]
     public void A_dish_is_listed_under_the_lowest_recipe_that_makes_it_with_each_recipes_ingredients()
     {
         _tables.Items[2501] = Item(2501, "Tomato", category: 1);

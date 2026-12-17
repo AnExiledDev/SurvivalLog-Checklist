@@ -121,7 +121,44 @@ internal static class DumpTables
 
         foreach (var r in Rows("DefenseLv")) tables.Levels.Add(new LevelRow(Skill.Defense, Int(r, "Lv"), Ints(r, "unlock_recipes")));
 
+        foreach (var r in Rows("FurniturePlan"))
+        {
+            if (Int(r, "Kind") == 0) tables.Plan[Int(r, "ID")] = new PlanRow(Int(r, "ID"), Int(r, "Cost"), Ints(r, "PreId"));
+        }
+
+        foreach (var r in Rows("GlobalSetting"))
+        {
+            if (r.GetProperty("ID").GetString() != PlanBuyGates.SettingKey) continue;
+
+            foreach (var (recipe, gate) in PlanBuyGates.Read(r.GetProperty("Params3").GetString())) tables.BuyGates[recipe] = gate;
+        }
+
+        AddBooks(tables, Rows);
+
         return tables;
+    }
+
+    /// <summary>Item, then its UseAction's action, then that action's effect, as the game's GetUnlockBookEffect follows them.</summary>
+    private static void AddBooks(GameTables tables, Func<string, IEnumerable<JsonElement>> rows)
+    {
+        var effectOfAction = new Dictionary<int, int>();
+        var effects = new Dictionary<int, JsonElement>();
+
+        foreach (var r in rows("Action")) effectOfAction[Int(r, "ID")] = Int(r, "EffectConfigID");
+
+        foreach (var r in rows("Effect"))
+        {
+            if (r.GetProperty("ConfigName").GetString() == BookUnlock.EffectName) effects[Int(r, "ID")] = r;
+        }
+
+        foreach (var r in rows("Item"))
+        {
+            if (!effectOfAction.TryGetValue(Int(r, "UseAction"), out var effect) || !effects.TryGetValue(effect, out var row)) continue;
+
+            var book = BookUnlock.Read(Int(r, "ID"), row.GetProperty("StrValue0").GetString(), row.GetProperty("StrValue1").GetString());
+
+            if (book != null) tables.Books.Add(book);
+        }
     }
 
     private static void AddCards(GameTables tables, Func<string, IEnumerable<JsonElement>> rows, Func<JsonElement, string, string> name)

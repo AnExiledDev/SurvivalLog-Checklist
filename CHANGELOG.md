@@ -4,6 +4,9 @@
 
 - The Mix Drinks tab is covered now. A locked drink shows its name, and the list says what to mix at a Bar Counter, how many of each, and how to serve it.
 - Prey: the list now says to catch the animals you see running around. They turn up on trips and in some places before the disaster too.
+- Craft and Dish: the list now names the recipe books that unlock a recipe, or that only make it show up.
+- Craft on a Winter save: a recipe you buy in Furniture Planning says what it costs in Survival Points, which recipes you need first, and the proficiency level Furniture Planning wants. The level lines that no longer apply to it are gone. Autumn saves keep the old lines.
+- Fixed: with mods that add items or cards, such as New Loop Plus, the log could show "could not read the game's tables" at startup. Checklist now waits until the game has finished loading.
 - Made for Survival Log 1.2.24330.
 
 ## 0.1.2

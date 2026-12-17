@@ -73,6 +73,26 @@ public class GameDataTests
     }
 
     [Fact]
+    public void Recipe_books_and_furniture_planning_read_the_way_the_tables_say()
+    {
+        if (DumpTables.Tables is not { } tables || English == null) return;
+
+        var winter = GuideBuilder.Build(tables, false, isWinterSave: true);
+
+        // Large Solar Panel recipe 310: in the Rooftop Solar book, and on a Winter save sold in Furniture Planning for 25
+        // Survival Points after recipe 309, from Crafting level 3, with no level table line.
+        Assert.Contains("Recipe unlocked by reading: Rooftop Solar", English.Tab(Guide.Craft)[310]);
+        Assert.Contains("Buy the recipe in Furniture Planning for 25 Survival Points", winter.Tab(Guide.Craft)[310]);
+        Assert.Contains("Get these recipes first: Medium Solar Panel Package", winter.Tab(Guide.Craft)[310]);
+        Assert.Contains("Furniture Planning sells it from Crafting proficiency Lv3", winter.Tab(Guide.Craft)[310]);
+        Assert.DoesNotContain(winter.Tab(Guide.Craft)[310], line => line.StartsWith("Needs ", StringComparison.Ordinal));
+        Assert.DoesNotContain(English.Tab(Guide.Craft)[310], line => line.Contains("Furniture Planning", StringComparison.Ordinal));
+        // Cooking recipe 1001 is in the Chinese Banquet book.
+        Assert.Contains("Recipe unlocked by reading: Chinese Banquet", English.Tab(Guide.Dish)[1001]);
+        Assert.Equal(English.Tab(Guide.Craft).Count, winter.Tab(Guide.Craft).Count);
+    }
+
+    [Fact]
     public void Every_drink_says_what_goes_in_and_how_to_serve_it()
     {
         if (English == null) return;
