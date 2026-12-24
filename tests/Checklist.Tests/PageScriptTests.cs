@@ -109,7 +109,7 @@ public class PageScriptTests
     }
 
     /// <summary>
-    /// Mix Drinks is category 9, guide tab 8. With Feed hidden it sits eighth in the row, where Feed would be, and the
+    /// Bartending is category 9, guide tab 8. With Feed hidden it sits eighth in the row, where Feed would be, and the
     /// page still asks for the drink lines.
     /// </summary>
     [Fact]

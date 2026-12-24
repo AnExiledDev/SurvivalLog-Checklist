@@ -1,19 +1,21 @@
 Name: Checklist
-Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on eight tabs. Everything starts off, turn on what you want. Needs Exiled's Toolkit.
+Summary: Makes the Survival Codex show what you haven't unlocked yet: every locked entry's real name and icon instead of ??? and a silhouette, plus a list of how to get it. The list covers stores, loot spots, traders, events, traps, seeds, recipe materials and unlock levels on eight tabs. Each part has its own setting. Needs Exiled's Toolkit.
 
 Description (BBCode):
+[center][img]https://sldb.core-directive.com/media/save/1-save-safe.png[/img][/center]
+
 The Survival Codex shows a locked entry as ???, a black shape and one hint for the whole tab. Checklist fills in the rest: what the entry is, and how to get it.
 
-[b]Checklist starts off.[/b] Installing it changes nothing until you turn on [font=Courier New]ShowLockedNames[/font], [font=Courier New]ShowLockedIcons[/font] or [font=Courier New]ShowHowToGet[/font] under Codex in its settings.
+All three parts are on when you install it. Turn off any you don't want under Codex in its settings.
 
 [size=5]Main features[/size]
 [list]
 [*][b]Names instead of ???[/b]: every locked entry shows its real name, in the grid and in the panel on the right.[/*]
 [*][b]Icons instead of silhouettes[/b]: every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.[/*]
 [*][b]How to get it[/b]: click a locked entry and a list under the game's hint says how to get it. With Field Guide 0.3.0 or newer, the list ends with an Open in Field Guide link to the entry's page.[/*]
-[*][b]Eight tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.[/*]
+[*][b]Eight tabs[/b]: Food, Dish, Plant, Prey, Craft, Furniture, Decor and Bartending.[/*]
 [*][b]Read from your game[/b]: the list is put together from the game's data while the game runs, so it matches the version you play.[/*]
-[*][b]Turn on only what you want[/b]: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.[/*]
+[*][b]Keep only what you want[/b]: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.[/*]
 [/list]
 
 [size=5]What the list says[/size]
@@ -25,7 +27,7 @@ The Survival Codex shows a locked entry as ???, a black shape and one hint for t
 [*][b]Craft[/b]: the materials, the proficiency level, and the event, Survival Planning card, Codex milestone or recipe book that unlocks the recipe. On a Winter save, a recipe sold in Furniture Planning shows its price in Survival Points and what Furniture Planning wants first.[/*]
 [*][b]Furniture[/b]: where its package is sold or found, and the workbench recipe that makes it.[/*]
 [*][b]Decor[/b]: where the wallpaper or flooring comes from, and the workbench recipe that makes it.[/*]
-[*][b]Mix Drinks[/b]: what goes in at the Bar Counter and how many of each, and how to serve the drink.[/*]
+[*][b]Bartending[/b]: what goes in at the Bar Counter and how many of each, and how to serve the drink.[/*]
 [/list]
 
 Checklist adds nothing to your save and does not edit game files. You can remove it at any time.
@@ -42,13 +44,16 @@ Works in English and Chinese.
 [*]A recipe book is named, but the list does not say where to find the book.[/*]
 [/list]
 
+[center][img]https://sldb.core-directive.com/img/mods-banner.jpg[/img]
+[size=4][url=https://www.nexusmods.com/survivallog/mods/73]Get Mod Manager[/url] to set up all your mods in game  |  [url=https://sldb.core-directive.com/en/]Open the Survival Log wiki[/url] for items, recipes and maps[/size][/center]
+
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24330. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Checklist does not load without it.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 or newer. The list of how to get an entry then ends with an Open in Field Guide link to its page.[/*]
-[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you turn the settings on in game on its Mods screen, without opening the config file.[/*]
+[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you change the settings in game on its Mods screen, without opening the config file.[/*]
 [/list]
 
 [size=5]Installation[/size]
@@ -58,28 +63,27 @@ Works in English and Chinese.
 [*]Download the zip from the Files tab.[/*]
 [*]Extract it into the game folder (the folder with [font=Courier New]SurvivalLog.exe[/font]). The zip holds a BepInEx folder, so the DLL lands in the right place. When asked, merge the folders. The result should be:
 [code]C:\Program Files (x86)\Steam\steamapps\common\Survival Log\BepInEx\plugins\Checklist.dll[/code][/*]
-[*]Turn on the settings you want.[/*]
 [/list]
 
 [size=5]Uninstall[/size]
 Delete [font=Courier New]Checklist.dll[/font] from the [font=Courier New]BepInEx\plugins[/font] folder.
 
 [size=5]Configuration[/size]
-Turn the three settings on in game on the Mod Manager's Mods screen, where they take effect at once, or edit [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font] while the game is closed. [font=Courier New]ShowLockedNames[/font] shows names, [font=Courier New]ShowLockedIcons[/font] shows icons, and [font=Courier New]ShowHowToGet[/font] adds the list.
+All three settings are on from the start. Turn any of them off in game on the Mod Manager's Mods screen, where they take effect at once, or edit [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font] while the game is closed. [font=Courier New]ShowLockedNames[/font] shows names, [font=Courier New]ShowLockedIcons[/font] shows icons, and [font=Courier New]ShowHowToGet[/font] adds the list.
 
 [size=5]Feedback[/size]
 Found a bug, have an idea, or a line in the list is wrong? Come say hi in the [url=https://discord.gg/pDrQtqbZgb]unofficial modding Discord for Survival Log[/url], or post in this page's Posts tab. For bugs, please include [font=Courier New]BepInEx\LogOutput.log[/font] and [font=Courier New]BepInEx\checklist.log[/font].
 To reach me directly, message [b]exiled.dev[/b] on Discord. You can find me in the [url=https://discord.gg/pDrQtqbZgb]unofficial modding Discord[/url] and the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url]. My mods are on the [url=https://steamcommunity.com/id/AnExiledDev/myworkshopfiles?appid=4164790]Steam Workshop[/url] too.
 
 [size=5]Source and license[/size]
-Open source under MIT.
+Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Checklist]github.com/AnExiledDev/SurvivalLog-Checklist[/url]
 
 [line]
 [size=5]简体中文[/size]
 
 生存图鉴里，未解锁的条目只显示「???」、一个黑色剪影，和整个分类共用的一句提示。Checklist 把剩下的补上：这个条目是什么，以及怎么获得它。
 
-[b]Checklist 默认关闭。[/b]装上以后什么都不会变，直到你在它的设置里（Codex 分组）打开 [font=Courier New]ShowLockedNames[/font]、[font=Courier New]ShowLockedIcons[/font] 或 [font=Courier New]ShowHowToGet[/font]。
+装上以后三项功能都是开启的。不想要哪一项，就在它的设置里（Codex 分组）关掉。
 
 [size=5]主要功能[/size]
 [list]
@@ -88,7 +92,7 @@ Open source under MIT.
 [*][b]获取方式[/b]：点击未解锁的条目，游戏提示下面会列出怎么获得它。装有 Field Guide 0.3.0 或更新版本时，列表最后会多一个「在野外指南中打开」链接。[/*]
 [*][b]覆盖八个分类[/b]：食物、菜肴、植物、猎物、制造、家具、装修和调酒。[/*]
 [*][b]直接读取你的游戏[/b]：列表是游戏运行时从游戏数据里整理出来的，所以和你玩的版本一致。[/*]
-[*][b]只开你想要的[/b]：每项功能都有自己的设置。改动立即生效，全部关掉后图鉴会恢复原样。[/*]
+[*][b]只留你想要的[/b]：每项功能都有自己的设置。改动立即生效，全部关掉后图鉴会恢复原样。[/*]
 [/list]
 
 [size=5]列表里写什么[/size]
@@ -117,13 +121,15 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 [*]列表会写出配方书的名字，但不写在哪里能找到这本书。[/*]
 [/list]
 
+[url=https://www.nexusmods.com/survivallog/mods/73]获取 Mod Manager[/url]，在游戏里设置所有模组。[url=https://sldb.core-directive.com/zh/]打开 Survival Log 维基[/url]，物品、配方、地图一查就有。
+
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24330。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它，Checklist 不会加载。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 或更新版本。获取方式列表的最后会多一个「在野外指南中打开」链接，打开该条目的页面。[/*]
-[*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面打开这些设置，不用打开配置文件。[/*]
+[*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改这些设置，不用打开配置文件。[/*]
 [/list]
 
 [size=5]安装[/size]
@@ -133,18 +139,17 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 [*]在「文件」页下载压缩包。[/*]
 [*]把压缩包解压到游戏目录（[font=Courier New]SurvivalLog.exe[/font] 所在的文件夹）。压缩包里带有 BepInEx 文件夹，DLL 会自动放到正确位置。如果提示合并文件夹，选择合并。解压后应为：
 [code]C:\Program Files (x86)\Steam\steamapps\common\Survival Log\BepInEx\plugins\Checklist.dll[/code][/*]
-[*]打开你想要的设置。[/*]
 [/list]
 
 [size=5]卸载[/size]
 从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]Checklist.dll[/font]。
 
 [size=5]配置[/size]
-可以在游戏内 Mod Manager 的「模组」界面打开这三项设置，改动立即生效。也可以在游戏关闭时编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font]。[font=Courier New]ShowLockedNames[/font] 显示名字，[font=Courier New]ShowLockedIcons[/font] 显示图标，[font=Courier New]ShowHowToGet[/font] 加上获取方式列表。
+三项设置默认都是开启的。可以在游戏内 Mod Manager 的「模组」界面关掉任意一项，改动立即生效。也可以在游戏关闭时编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.checklist.cfg[/font]。[font=Courier New]ShowLockedNames[/font] 显示名字，[font=Courier New]ShowLockedIcons[/font] 显示图标，[font=Courier New]ShowHowToGet[/font] 加上获取方式列表。
 
 [size=5]反馈[/size]
 发现 bug、有好点子，或者列表里哪一行写错了？欢迎来 [url=https://discord.gg/pDrQtqbZgb]Survival Log 非官方模组 Discord[/url] 打个招呼，或在本页的「Posts」标签里发帖。报告 bug 时，请附上 [font=Courier New]BepInEx\LogOutput.log[/font] 和 [font=Courier New]BepInEx\checklist.log[/font]。
 想直接联系我，可以在 Discord 上给 [b]exiled.dev[/b] 发消息，我在 [url=https://discord.gg/pDrQtqbZgb]Survival Log 非官方模组 Discord[/url] 和 [url=https://discord.gg/MZGg4gQAUe]Survival Log 官方 Discord[/url] 里。也可以在 X 上找我：[url=https://x.com/AnExiledDev]@AnExiledDev[/url]。我的模组也发布在 [url=https://steamcommunity.com/id/AnExiledDev/myworkshopfiles?appid=4164790]Steam 创意工坊[/url]。
 
 [size=5]源代码与许可[/size]
-基于 MIT 许可开源。
+基于 MIT 许可开源：[url=https://github.com/AnExiledDev/SurvivalLog-Checklist]github.com/AnExiledDev/SurvivalLog-Checklist[/url]

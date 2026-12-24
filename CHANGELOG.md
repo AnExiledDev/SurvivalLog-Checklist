@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- `ShowLockedNames`, `ShowLockedIcons` and `ShowHowToGet` are now on when you first install the mod. If you already have a config file, your settings stay as they are.
+- Made for Survival Log 1.2.24806.
+
 ## 0.1.3
 
 - The Mix Drinks tab is covered now. A locked drink shows its name, and the list says what to mix at a Bar Counter, how many of each, and how to serve it.

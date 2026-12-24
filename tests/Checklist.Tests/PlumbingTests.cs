@@ -30,6 +30,14 @@ public class PlumbingTests
     }
 
     [Fact]
+    public void A_fresh_install_shows_names_icons_and_how_to_get_it()
+    {
+        Assert.True(Settings.Default.ShowNames);
+        Assert.True(Settings.Default.ShowIcons);
+        Assert.True(Settings.Default.ShowHowTo);
+    }
+
+    [Fact]
     public void The_page_saying_it_has_no_script_is_its_own_message()
     {
         Assert.IsType<PageCommand.NoScript>(PageCommand.Parse("slmod|checklist|noscript"));

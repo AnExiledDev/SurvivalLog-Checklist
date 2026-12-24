@@ -36,10 +36,11 @@
   <!-- What the Mod Manager's Mods screen shows about this mod. -->
   <ItemGroup>
     <AssemblyMetadata Include="ModManager.Name" Value="Checklist&#10;图鉴清单" />
-    <AssemblyMetadata Include="ModManager.Description" Value="Makes the Survival Codex show what you haven't unlocked yet: the real name and icon of every locked entry, and how to get it. Everything starts off. Turn on what you want under Codex in this mod's settings.&#10;让生存图鉴显示你还没解锁的内容：每个未解锁条目的真实名字和图标，以及获取方式。所有功能默认关闭，在本模组设置的 Codex 分组里打开你想要的。" />
+    <AssemblyMetadata Include="ModManager.Description" Value="Makes the Survival Codex show what you haven't unlocked yet: the real name and icon of every locked entry, and how to get it. Turn off any part you don't want under Codex in this mod's settings.&#10;让生存图鉴显示你还没解锁的内容：每个未解锁条目的真实名字和图标，以及获取方式。不想要的功能可以在本模组设置的 Codex 分组里关掉。" />
     <AssemblyMetadata Include="ModManager.Author" Value="AnExiledDev" />
     <AssemblyMetadata Include="ModManager.Category" Value="Interface" />
-    <AssemblyMetadata Include="ModManager.GameVersion" Value="1.2.24330" />
+    <AssemblyMetadata Include="ModManager.GameVersion" Value="1.2.24806" />
+    <AssemblyMetadata Include="ModManager.Settings" Value="Live" />
     <AssemblyMetadata Include="ModManager.GitHub" Value="AnExiledDev/SurvivalLog-Checklist" />
     <AssemblyMetadata Include="ModManager.Changelog" Value="https://github.com/AnExiledDev/SurvivalLog-Checklist/blob/main/CHANGELOG.md" />
   </ItemGroup>

@@ -2,7 +2,7 @@
 
 Makes the Survival Codex show what you haven't unlocked yet: the real name and icon of every locked entry, and how to get it.
 
-**Checklist starts off.** Installing it changes nothing until you turn on `ShowLockedNames`, `ShowLockedIcons` or `ShowHowToGet` under **Codex** in its settings (the Mod Manager's Mods screen, or the config file).
+All three parts are on when you install it. Turn off any you don't want under **Codex** in its settings (the Mod Manager's Mods screen, or the config file).
 
 ## Features
 
@@ -10,11 +10,11 @@ Makes the Survival Codex show what you haven't unlocked yet: the real name and i
 - **Icons instead of silhouettes** (`ShowLockedIcons`): every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.
 - **How to get it** (`ShowHowToGet`): click a locked entry and a list under the game's hint says how to get it. With [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer installed, the list ends with an `Open in Field Guide` link to the entry's page.
 - **Read from your game**: the list is put together from the game's data while the game runs, so it matches the version you play, in English or Chinese.
-- **Turn on only what you want**: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.
+- **Keep only what you want**: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.
 
 ## Which tabs are covered
 
-Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.
+Food, Dish, Plant, Prey, Craft, Furniture, Decor and Bartending.
 
 | Tab | What "How to get it" lists |
 | --- | --- |
@@ -25,7 +25,7 @@ Food, Dish, Plant, Prey, Craft, Furniture, Decor and Mix Drinks.
 | Craft | The materials, the Crafting, Defense, Planting or Trapping proficiency level the recipe needs, and the event, Survival Planning card, Codex milestone or recipe book that unlocks it. On a Winter save, a recipe sold in Furniture Planning shows its price in Survival Points, the recipes you need first and the level Furniture Planning wants, in place of the level lines. |
 | Furniture | Where its package is sold before the disaster or found, and the workbench recipe that makes it with what that recipe needs. |
 | Decor | What the game says about where the wallpaper or flooring comes from, and the workbench recipe that makes it with what that recipe needs. |
-| Mix Drinks | What goes in at the Bar Counter and how many of each, and how to serve the drink. |
+| Bartending | What goes in at the Bar Counter and how many of each, and how to serve the drink. |
 
 ## Known issues and limits
 
@@ -41,18 +41,18 @@ Checklist adds nothing to your save and does not edit game files. You can remove
 
 ## Requirements
 
-- Survival Log 1.2.24330. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.2.24806. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
-- **Exiled's Toolkit** 0.19.0 or newer. Checklist does not load without it.
+- [Exiled's Toolkit](https://www.nexusmods.com/survivallog/mods/61) 0.19.0 or newer. Checklist does not load without it.
 - Optional: [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer, for the `Open in Field Guide` link.
-- Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you turn the settings on in game on its Mods screen, without opening the config file.
+- Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you change the settings in game on its Mods screen, without opening the config file.
 
 ## Install
 
 1. Install the [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12) (if no other mods were installed before, start the game once so BepInEx finishes setup, then quit).
 2. Install Exiled's Toolkit: download `ExiledToolkit-x.y.z.zip` from [its latest release](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/survivallog/mods/61), and extract it into the game folder (the folder with `SurvivalLog.exe`).
 3. Extract `Checklist-x.y.z.zip` into the game folder, merging the folders. `Checklist.dll` ends up in `BepInEx\plugins\`.
-4. Turn on the settings you want (see [CONFIG.md](CONFIG.md)).
+4. Everything is on from the start. To turn a part off, see [CONFIG.md](CONFIG.md).
 
 ## Uninstall
 
@@ -60,7 +60,7 @@ Delete `Checklist.dll` from the `BepInEx\plugins` folder. For a clean slate, als
 
 ## Troubleshooting
 
-Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.3 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
+Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.4 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
 
 If the Codex looks the same as before, make sure at least one of the three settings is `true`. If icons show but names or the list do not, look for `the guide is ready` in the log. Names and the list are put together a few seconds after the game loads.
 
