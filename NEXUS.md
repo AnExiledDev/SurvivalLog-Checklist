@@ -32,7 +32,7 @@ All three parts are on when you install it. Turn off any you don't want under Co
 
 Checklist adds nothing to your save and does not edit game files. You can remove it at any time.
 
-Works in English and Chinese.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 [list]
@@ -109,7 +109,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Checklist
 
 Checklist 不会往存档里添加任何内容，也不会修改游戏文件，随时可以移除。
 
-支持英文和中文。
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]已知问题[/size]
 [list]

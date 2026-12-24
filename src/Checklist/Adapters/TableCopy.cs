@@ -10,9 +10,9 @@ namespace Checklist.Adapters;
 
 /// <summary>
 /// Copies the rows the guide is built from out of the game's config tables, a row per step, so the copy can be spread
-/// over frames. Names are read in the language asked for, from that language's own map: the map the game reads for
-/// the language it shows can still hold Chinese when the tables are first loaded, before an English setting is
-/// applied, and nothing would read the names again. Nothing here changes the game.
+/// over frames. Names are read in the language asked for, from that language's map: the map the game reads for the
+/// language it shows can still hold Chinese when the tables are first loaded, before an English setting is applied.
+/// Nothing here changes the game.
 /// </summary>
 internal static class TableCopy
 {
@@ -25,22 +25,24 @@ internal static class TableCopy
         config._Config_ProductionList_Dict is { Count: > 0 };
 
     /// <summary>
-    /// The game's text map for the language, or zero while it is not loaded. The game loads the English and Chinese maps
-    /// some time after the tables, and a name read before its map is there falls back to the Chinese name in the row.
+    /// The language to read names in and its text map: the translation pack the game shows, else Chinese or English. The
+    /// map is zero while it is not loaded. The game loads the maps some time after the tables, and a name read before its
+    /// map is there falls back to the Chinese name in the row.
     /// </summary>
-    public static IntPtr LanguageMap(ConfigManager config, bool isChinese)
+    public static (LanguageType Language, IntPtr Map) ShownText(ConfigManager config, bool isChinese)
     {
         var cache = config._customCache_k__BackingField;
+
+        if (cache != null && cache.LanguageType == LanguageType.Community && cache.CommunityLanguageMap is { Count: > 0 } pack) return (LanguageType.Community, pack.Pointer);
+
         var map = isChinese ? cache?._ChineseLanguageMap_k__BackingField : cache?._EnglishLanguageMap_k__BackingField;
 
-        return map is { Count: > 0 } ? map.Pointer : IntPtr.Zero;
+        return (isChinese ? LanguageType.Chinese : LanguageType.English, map is { Count: > 0 } ? map.Pointer : IntPtr.Zero);
     }
 
     /// <summary>Each step copies one row and yields true; the walk ends when every table is copied.</summary>
-    public static IEnumerable<bool> Steps(ConfigManager config, GameTables tables, bool isChinese)
+    public static IEnumerable<bool> Steps(ConfigManager config, GameTables tables, LanguageType language)
     {
-        var language = isChinese ? LanguageType.Chinese : LanguageType.English;
-
         string Text(string? key) => GameNames.Translate(config, key, language) ?? "";
 
         string ItemName(Config_Item row) =>

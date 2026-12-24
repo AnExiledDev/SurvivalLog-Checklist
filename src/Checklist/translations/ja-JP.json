@@ -1,0 +1,264 @@
+{
+  "format": 1,
+  "language": "ja-JP",
+  "name": "日本語",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "Checklist.Words.Title": {
+      "en": "How to get it",
+      "zh": "获取方式",
+      "text": "入手方法"
+    },
+    "Checklist.Words.FieldGuideLink": {
+      "en": "Open in Field Guide",
+      "zh": "在野外指南中打开",
+      "text": "Field Guideで開く"
+    },
+    "Checklist.Words.NoSource": {
+      "en": "The game's data doesn't say how to get this.",
+      "zh": "游戏数据里没有写明怎么获得它。",
+      "text": "ゲームのデータに入手方法が書かれていません。"
+    },
+    "Checklist.Words.More": {
+      "en": "{0} and {1} more",
+      "zh": "{0} 等，另有 {1} 个",
+      "text": "{0}ほか{1}件"
+    },
+    "Checklist.Words.Shop": {
+      "en": "Buy before the disaster: {0}",
+      "zh": "灾前购买：{0}",
+      "text": "災害前に購入：{0}"
+    },
+    "Checklist.Words.Loot": {
+      "en": "Search containers: {0}",
+      "zh": "搜索容器：{0}",
+      "text": "入れ物を探す：{0}"
+    },
+    "Checklist.Words.Ground": {
+      "en": "Pick up off the ground: {0}",
+      "zh": "地面拾取：{0}",
+      "text": "地面で拾う：{0}"
+    },
+    "Checklist.Words.Camp": {
+      "en": "Trade at a camp: {0}",
+      "zh": "营地交易：{0}",
+      "text": "キャンプで取引：{0}"
+    },
+    "Checklist.Words.Phone": {
+      "en": "Trade with a phone contact",
+      "zh": "与手机联系人交易",
+      "text": "スマホの連絡先の相手と取引"
+    },
+    "Checklist.Words.Trader": {
+      "en": "Trade with a stranger",
+      "zh": "与陌生人交易",
+      "text": "見知らぬ人と取引"
+    },
+    "Checklist.Words.Event": {
+      "en": "Event reward: {0}",
+      "zh": "事件奖励：{0}",
+      "text": "イベント報酬：{0}"
+    },
+    "Checklist.Words.Wave": {
+      "en": "Reward for driving off a zombie wave",
+      "zh": "击退尸潮的奖励",
+      "text": "ゾンビウェーブを撃退した報酬"
+    },
+    "Checklist.Words.Aid": {
+      "en": "Reward for an Aid Platform commission",
+      "zh": "救助平台委托的奖励",
+      "text": "互助プラットフォームの依頼の報酬"
+    },
+    "Checklist.Words.Harvest": {
+      "en": "Harvest: {0}",
+      "zh": "收获：{0}",
+      "text": "収穫：{0}"
+    },
+    "Checklist.Words.Trap": {
+      "en": "Catch with a trap: {0}",
+      "zh": "陷阱捕获：{0}",
+      "text": "罠で捕まえる：{0}"
+    },
+    "Checklist.Words.Visitor": {
+      "en": "Catch one running around: {0}",
+      "zh": "抓住跑来跑去的动物：{0}",
+      "text": "走り回っている動物を捕まえる：{0}"
+    },
+    "Checklist.Words.Cut": {
+      "en": "Cut up: {0}",
+      "zh": "切开：{0}",
+      "text": "切り分ける：{0}"
+    },
+    "Checklist.Words.Craft": {
+      "en": "Craft at a workbench: {0}",
+      "zh": "在工作台制造：{0}",
+      "text": "作業台で製作：{0}"
+    },
+    "Checklist.Words.Mix": {
+      "en": "Mix at a Bar Counter: {0}",
+      "zh": "在调酒台调制：{0}",
+      "text": "バーカウンターで作る：{0}"
+    },
+    "Checklist.Words.Serve": {
+      "en": "Serve it: {0}",
+      "zh": "饮用方式：{0}",
+      "text": "飲み方：{0}"
+    },
+    "Checklist.Words.Seed": {
+      "en": "Grow it from: {0}",
+      "zh": "用种子种植：{0}",
+      "text": "種から栽培：{0}"
+    },
+    "Checklist.Words.Materials": {
+      "en": "Materials: {0}",
+      "zh": "材料：{0}",
+      "text": "素材：{0}"
+    },
+    "Checklist.Words.Ingredients": {
+      "en": "Cook with: {0}",
+      "zh": "烹饪食材：{0}",
+      "text": "料理の材料：{0}"
+    },
+    "Checklist.Words.AnyOf": {
+      "en": "any {0}",
+      "zh": "任意{0}",
+      "text": "どの{0}でも"
+    },
+    "Checklist.Words.Counted": {
+      "en": "{0} x{1}",
+      "zh": "{0} x{1}",
+      "text": "{0} x{1}"
+    },
+    "Checklist.Words.NeedsLevel": {
+      "en": "Needs {0} proficiency Lv{1}",
+      "zh": "需要{0}熟练度 Lv{1}",
+      "text": "{0}の熟練度Lv{1}が必要"
+    },
+    "Checklist.Words.ShownAtLevel": {
+      "en": "The recipe shows up at {0} proficiency Lv{1}",
+      "zh": "{0}熟练度 Lv{1} 时配方出现",
+      "text": "{0}の熟練度Lv{1}でレシピが表示される"
+    },
+    "Checklist.Words.UnlockedByEvent": {
+      "en": "Recipe unlocked by the event: {0}",
+      "zh": "事件解锁配方：{0}",
+      "text": "イベントでレシピ解放：{0}"
+    },
+    "Checklist.Words.ShownByEvent": {
+      "en": "The recipe shows up after the event: {0}",
+      "zh": "事件过后配方出现：{0}",
+      "text": "イベントの後にレシピが表示される：{0}"
+    },
+    "Checklist.Words.UnlockedByCard": {
+      "en": "Recipe unlocked by the Survival Planning card: {0}",
+      "zh": "生存规划卡解锁配方：{0}",
+      "text": "サバイバル計画のカードでレシピ解放：{0}"
+    },
+    "Checklist.Words.UnlockedByMilestone": {
+      "en": "Recipe unlocked by the Codex milestone: {0}",
+      "zh": "图鉴里程碑解锁配方：{0}",
+      "text": "図鑑の節目でレシピ解放：{0}"
+    },
+    "Checklist.Words.MilestoneGoal": {
+      "en": "{0} ({1})",
+      "zh": "{0}（{1}）",
+      "text": "{0}({1})"
+    },
+    "Checklist.Words.UnlockedByBook": {
+      "en": "Recipe unlocked by reading: {0}",
+      "zh": "阅读解锁配方：{0}",
+      "text": "読むとレシピ解放：{0}"
+    },
+    "Checklist.Words.ShownByBook": {
+      "en": "The recipe shows up after reading: {0}",
+      "zh": "阅读后配方出现：{0}",
+      "text": "読んだ後にレシピが表示される：{0}"
+    },
+    "Checklist.Words.PlanCost": {
+      "en": "Buy the recipe in Furniture Planning for {0} Survival Points",
+      "zh": "在家具规划花 {0} 生存点购买配方",
+      "text": "家具プランでサバイバルポイント{0}を使ってレシピを購入"
+    },
+    "Checklist.Words.PlanAfter": {
+      "en": "Get these recipes first: {0}",
+      "zh": "先获得这些配方：{0}",
+      "text": "先に手に入れるレシピ：{0}"
+    },
+    "Checklist.Words.PlanNeedsLevel": {
+      "en": "Furniture Planning sells it from {0} proficiency Lv{1}",
+      "zh": "{0}熟练度 Lv{1} 起可在家具规划购买",
+      "text": "{0}の熟練度Lv{1}から家具プランで購入可能"
+    },
+    "Checklist.Words.Crafting": {
+      "en": "Crafting",
+      "zh": "制造",
+      "text": "製作"
+    },
+    "Checklist.Words.Planting": {
+      "en": "Planting",
+      "zh": "种植",
+      "text": "栽培"
+    },
+    "Checklist.Words.Cooking": {
+      "en": "Cooking",
+      "zh": "烹饪",
+      "text": "料理"
+    },
+    "Checklist.Words.Trapping": {
+      "en": "Trapping",
+      "zh": "陷阱",
+      "text": "罠猟"
+    },
+    "Checklist.Words.Defense": {
+      "en": "Defense",
+      "zh": "防御",
+      "text": "防衛"
+    },
+    "Checklist.Words.Neat": {
+      "en": "Neat",
+      "zh": "直饮",
+      "text": "ストレート"
+    },
+    "Checklist.Words.AddIce": {
+      "en": "Add Ice",
+      "zh": "加冰",
+      "text": "氷入り"
+    },
+    "Checklist.Words.IceShaken": {
+      "en": "Ice Shaken",
+      "zh": "冰摇",
+      "text": "氷でシェイク"
+    },
+    "Checklist.Words.Warm": {
+      "en": "Warm",
+      "zh": "温热",
+      "text": "暖かい"
+    },
+    "Checklist.about.Name": {
+      "en": "Checklist",
+      "zh": "图鉴清单",
+      "text": "Checklist"
+    },
+    "Checklist.about.Description": {
+      "en": "Makes the Survival Codex show what you haven't unlocked yet: the real name and icon of every locked entry, and how to get it. Turn off any part you don't want under Codex in this mod's settings.",
+      "zh": "让生存图鉴显示你还没解锁的内容：每个未解锁条目的真实名字和图标，以及获取方式。不想要的功能可以在本模组设置的 Codex 分组里关掉。",
+      "text": "サバイバル図鑑に、まだ解放していない内容を表示します。ロック中のすべての項目について、本当の名前とアイコン、入手方法がわかります。いらない機能は、このMODの設定のCodexでオフにできます。"
+    },
+    "Checklist.config.Codex.ShowLockedNames": {
+      "en": "Show the real name of every locked entry in the Survival Codex instead of ???.",
+      "zh": "把生存图鉴里未解锁条目的「???」换成它真正的名字。",
+      "text": "サバイバル図鑑のロック中の項目に、???の代わりに本当の名前を表示します。"
+    },
+    "Checklist.config.Codex.ShowLockedIcons": {
+      "en": "Show the real icon of every locked entry in the Survival Codex instead of a black silhouette. Locked entries stay dimmed, so you can still tell them from unlocked ones.",
+      "zh": "把生存图鉴里未解锁条目的黑色剪影换成它真正的图标。未解锁的条目仍然偏暗，方便和已解锁的区分。",
+      "text": "サバイバル図鑑のロック中の項目に、黒いシルエットの代わりに本当のアイコンを表示します。ロック中の項目は暗いままなので、解放済みの項目と見分けられます。"
+    },
+    "Checklist.config.Codex.ShowHowToGet": {
+      "en": "When you click a locked entry in the Survival Codex, list how to get it under the game's hint: where it is sold or found, which events, traps or plants give it, and what its recipe needs. The list is read from the game's data while the game runs.",
+      "zh": "点击生存图鉴里未解锁的条目时，在游戏的提示下面列出获取方式：在哪里能买到或找到，哪些事件、陷阱或植物会给，配方需要什么。这些内容在游戏运行时从游戏数据里读取。",
+      "text": "サバイバル図鑑でロック中の項目をクリックすると、ゲームのヒントの下に入手方法を一覧で表示します。どこで買えるか、どこで見つかるか、どのイベントや罠、作物から手に入るか、レシピに何が必要かがわかります。一覧は、ゲームの実行中にゲームのデータから読み取ります。"
+    }
+  }
+}

@@ -14,4 +14,4 @@ Every setting is on when you install the mod.
 
 With all three off, the Codex looks and works the way it does without the mod.
 
-`ShowLockedNames` and `ShowHowToGet` read the game's data a few seconds after the game loads, and again when you change the game's language. Until that's done, locked entries still show `???` and no list.
+`ShowLockedNames` and `ShowHowToGet` read the game's data a few seconds after the game loads, and again when you change the language or switch between an Autumn and a Winter save. Until that's done, locked entries still show `???` and no list.

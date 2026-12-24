@@ -7,6 +7,12 @@ public static class Words
 {
     public const string ListSeparator = ", ";
 
+    /// <summary>
+    /// Changes whenever the words do. The Toolkit's Language setting can switch the mods to a language the game does not
+    /// have, such as French. The game's key stays the same then, so one of the words is part of this one.
+    /// </summary>
+    public static string LanguageKey(string gameLanguage, bool isChinese) => gameLanguage + "|" + Title.Pick(isChinese);
+
     public static readonly Phrase Title = new("How to get it", "获取方式");
     public static readonly Phrase FieldGuideLink = new("Open in Field Guide", "在野外指南中打开");
     public static readonly Phrase NoSource = new("The game's data doesn't say how to get this.", "游戏数据里没有写明怎么获得它。");

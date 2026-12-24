@@ -63,7 +63,7 @@ internal sealed class ChecklistSession
         _check.Wake();
     }
 
-    /// <summary>The game loaded its tables or switched language. Safe from any thread.</summary>
+    /// <summary>The game loaded its tables or a save, or switched language. Safe from any thread.</summary>
     public void GameChanged() => _check.Wake();
 
     public void Update()
@@ -133,23 +133,25 @@ internal sealed class ChecklistSession
     }
 
     /// <summary>
-    /// Runs when the game loads its tables or switches language, when a setting changes and when the Codex opens (a save
-    /// of another season may be loaded by then). A language switch resends the words, and tables the game loaded afresh,
-    /// a new language, a new text map or a switch between Autumn and Winter saves start the guide again. False when the
-    /// game is not ready or a guide is still being built, so the answer has to wait.
+    /// Runs when the game loads its tables or a save or switches language, when a setting changes and when the Codex opens
+    /// (the Toolkit's Language setting may have changed by then). A language switch resends the words, and tables the game
+    /// loaded afresh, a new language, a new text map or a switch between Autumn and Winter saves start the guide again.
+    /// False when the game is not ready or a guide is still being built, so the answer has to wait.
     /// </summary>
     private bool Check()
     {
-        var language = GameLanguage.Key();
+        var gameLanguage = GameLanguage.Key();
+        var isChinese = GameLanguage.IsChinese();
+        var language = Words.LanguageKey(gameLanguage, isChinese);
 
         if (language != _language)
         {
             _language = language;
-            _isChinese = GameLanguage.IsChinese();
+            _isChinese = isChinese;
             _isSetupDue = true;
         }
 
-        if (language.Length == 0) return false;
+        if (gameLanguage.Length == 0) return false;
         if (!_settings.NeedsGuide) return true;
         if (_copy != null || _writing != null) return false;
 
@@ -158,7 +160,7 @@ internal sealed class ChecklistSession
         if (config == null || !TableCopy.IsLoaded(config)) return false;
 
         var tables = config._Config_Item_Dict.Pointer;
-        var map = TableCopy.LanguageMap(config, _isChinese);
+        var (shown, map) = TableCopy.ShownText(config, _isChinese);
         var isWinter = GameKey.IsCurrentWinterSave;
 
         if (map == IntPtr.Zero) return false;
@@ -169,7 +171,7 @@ internal sealed class ChecklistSession
         _mapBuilt = map;
         _isWinterBuilt = isWinter;
         _copying = new GameTables();
-        _copy = new SlicedJob(TableCopy.Steps(config, _copying, _isChinese));
+        _copy = new SlicedJob(TableCopy.Steps(config, _copying, shown));
         _writingStamp = _guide.Begin();
         _isSetupDue = true;
 

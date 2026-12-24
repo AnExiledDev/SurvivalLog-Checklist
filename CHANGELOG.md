@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.
+- Fixed: after you loaded a Winter save, locked names went back to `???` for a few seconds the first time you opened the Codex.
+- Fixed: with the game in Korean, Japanese, Russian or another translation, the names Checklist shows were still in English.
+
 ## 0.1.5
 
 - Better performance: Checklist no longer checks the game's language and item lists every 2 seconds. It now checks when the game loads, when you open the Codex, when you switch language and when you change a setting.
