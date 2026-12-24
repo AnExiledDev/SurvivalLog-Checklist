@@ -4,8 +4,8 @@ using System.Globalization;
 namespace Checklist.Core;
 
 /// <summary>
-/// A message from page.js, sent as "slmod|checklist|&lt;verb&gt;[|&lt;value&gt;]": the Codex is showing a tab the page has
-/// no lines for, or the page saying the script is missing.
+/// A message from page.js, sent as "slmod|checklist|&lt;verb&gt;[|&lt;value&gt;]": the Codex has opened, it is showing a
+/// tab the page has no lines for, or the script is missing.
 /// </summary>
 public abstract record PageCommand
 {
@@ -21,6 +21,9 @@ public abstract record PageCommand
     /// </summary>
     public sealed record Need(int Tab, int Stamp) : PageCommand;
 
+    /// <summary>The Codex has just come on screen.</summary>
+    public sealed record Opened : PageCommand;
+
     public sealed record NoScript : PageCommand;
 
     public sealed record Unknown(string Text) : PageCommand;
@@ -32,6 +35,7 @@ public abstract record PageCommand
         var body = message.Substring(Prefix.Length);
 
         if (body == "noscript") return new NoScript();
+        if (body == "open") return new Opened();
 
         var parts = body.Split('|');
 

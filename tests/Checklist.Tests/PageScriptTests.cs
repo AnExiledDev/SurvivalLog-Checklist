@@ -12,6 +12,8 @@ public class PageScriptTests
 {
     private const string AllOn = "window.__slchecklist.setup({names:true,icons:true,howto:true,stamp:1,title:'How to get it'});";
 
+    private const string Opened = "slmod|checklist|open";
+
     private Engine _engine = Start(isToolkitFirst: true);
 
     /// <summary>The game can run either script first, and the web view can reload and run them again in the other order.</summary>
@@ -44,7 +46,10 @@ public class PageScriptTests
 
     private int Number(string expression) => (int)_engine.Evaluate(expression).AsNumber();
 
-    private string[] Posted() => _engine.Evaluate("ours().join('\\n')").AsString().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    /// <summary>What the page asked the plugin for, without its word that the Codex opened.</summary>
+    private string[] Posted() => Sent().Where(m => m != Opened).ToArray();
+
+    private string[] Sent() => _engine.Evaluate("ours().join('\\n')").AsString().Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
     [Fact]
     public void With_every_setting_off_the_codex_is_left_as_the_game_draws_it()
@@ -116,7 +121,7 @@ public class PageScriptTests
     public void The_mix_drinks_tab_gets_its_names_and_lines_with_feed_hidden()
     {
         Run(AllOn + "var codex = openCodex(foods(), [1, 2, 3, 4, 5, 6, 7, 9]); window.__slchecklist.lines(0, 1, {}, foodNames());");
-        Run("codex.load(8, [entry(1, '', false), entry(2, 'Whiskey Cola', true)]); codex.select(1); tick();");
+        Run("codex.load(8, [entry(1, '', false), entry(2, 'Whiskey Cola', true)]); codex.select(1); settle();");
 
         Assert.Equal(new[] { "slmod|checklist|need|8|1" }, Posted());
 
@@ -224,7 +229,52 @@ public class PageScriptTests
         Run("var codex = openCodex(foods()); codex.frame.style.display = 'none'; " + AllOn + " tick();");
 
         Assert.Equal("???|Crackers|???", Text("codex.names()"));
-        Assert.Empty(Posted());
+        Assert.Empty(Sent());
+        Assert.Equal(0, Number("codex.doc.querySelectorAll('#slck-style').length"));
+
+        Run("codex.select(2101); settle(); tick();");
+
+        Assert.Empty(Sent());
+    }
+
+    [Fact]
+    public void The_plugin_is_told_each_time_the_codex_opens_and_the_page_is_drawn_then()
+    {
+        Run("var codex = openCodex(foods()); codex.frame.style.display = 'none'; codex.select(2101); " + AllOn + " tick(); show(codex.frame, true);");
+
+        Assert.Equal(new[] { Opened, "slmod|checklist|need|0|1" }, Sent());
+        Assert.True(Is("codex.root.classList.contains('slck-icons')"));
+
+        Run("show(codex.frame, true); tick(); settle();");
+
+        Assert.Single(Sent(), Opened);
+
+        Run("show(codex.frame, false); show(codex.frame, true);");
+
+        Assert.Equal(2, Sent().Count(m => m == Opened));
+    }
+
+    [Fact]
+    public void With_every_setting_off_again_opening_the_codex_does_nothing()
+    {
+        Run(AllOn + "var codex = openCodex(foods()); tick(); window.__slchecklist.setup({names:false, icons:false, howto:false}); posted = [];");
+        Run("show(codex.frame, false); show(codex.frame, true); codex.select(2101); settle();");
+
+        Assert.Empty(Sent());
+        Assert.False(Is("codex.root.classList.contains('slck-icons')"));
+    }
+
+    /// <summary>The page can be found before the game has drawn anything in it.</summary>
+    [Fact]
+    public void A_codex_the_game_draws_after_it_is_found_is_still_marked()
+    {
+        Run("var codex = openCodex(foods()); var app = codex.root.parentNode; codex.root.remove(); " + AllOn + " tick();");
+
+        Assert.False(Is("codex.root.classList.contains('slck-icons')"));
+
+        Run("app.appendChild(codex.root); settle();");
+
+        Assert.True(Is("codex.root.classList.contains('slck-icons')"));
     }
 
     [Fact]
@@ -303,13 +353,13 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void Field_guide_loading_after_the_list_is_drawn_adds_the_link_at_the_next_check()
+    public void Field_guide_loading_after_the_list_is_drawn_adds_the_link_the_next_time_the_codex_opens()
     {
         Run(AllOn + "var codex = openCodex(foods()); codex.select(2101); tick();" + FoodLines);
 
         Assert.Null(LinkText());
 
-        Run(FieldGuide + "tick();");
+        Run(FieldGuide + "show(codex.frame, false); show(codex.frame, true);");
 
         Assert.Equal("Open in Field Guide", LinkText());
         Assert.Equal(1, Number("codex.detail.querySelectorAll('.slck-howto-link').length"));

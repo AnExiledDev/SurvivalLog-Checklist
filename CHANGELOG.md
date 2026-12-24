@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Better performance: Checklist no longer checks the game's language and item lists every 2 seconds. It now checks when the game loads, when you open the Codex, when you switch language and when you change a setting.
+
 ## 0.1.4
 
 - `ShowLockedNames`, `ShowLockedIcons` and `ShowHowToGet` are now on when you first install the mod. If you already have a config file, your settings stay as they are.

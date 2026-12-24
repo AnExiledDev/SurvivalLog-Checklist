@@ -4,8 +4,8 @@
 //
 // The Codex is a Vue page. Its entries sit in the page's state, which the script reads but never writes: it only
 // changes what is drawn. The game sends a locked entry with an empty name, so the names come from the plugin with
-// each tab's lines. A pass runs when the page changes and at each of the
-// Toolkit's checks, and does nothing when what it drew last still matches.
+// each tab's lines. A pass runs when the page changes, when the Codex
+// opens and when the plugin sends something, and does nothing when what it drew last still matches. No timer runs it.
 (function () {
   if (window.__slchecklist) return;
 
@@ -268,17 +268,20 @@
     drawDetail(page, st, st.setup);
 
     // What the pass wrote is not news to it.
-    if (st.observer) st.observer.takeRecords();
+    st.observer.takeRecords();
   }
 
-  // The game redraws the grid and the panel on its own; one pass a frame follows it, however many changes came.
-  function observe(page, st) {
+  function isHidden(frame) {
+    return frame.style.display === 'none';
+  }
+
+  // The game redraws the grid and the panel on its own; one pass a frame follows it, however many changes came. The
+  // whole page is watched, so the pass also runs once the game has drawn the Codex for the first time.
+  function watchPage(page, frame, st) {
     var view = page.defaultView;
 
-    if (st.observer || !st.root || !view || !view.MutationObserver) return;
-
     st.observer = new view.MutationObserver(function () {
-      if (st.pending) return;
+      if (st.pending || isHidden(frame)) return;
 
       st.pending = true;
       (view.requestAnimationFrame || view.setTimeout).call(view, function () {
@@ -286,12 +289,43 @@
       });
     });
     // Picking another locked entry only moves the game's selected class: no node comes or goes.
-    st.observer.observe(st.root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    st.observer.observe(page.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  // The game keeps the Codex's frame and hides it by its style. A frame that loads another page is let go.
+  function watchFrame(page, frame, st) {
+    st.frameObserver = new MutationObserver(function () {
+      if (frame.contentDocument !== page) {
+        stopWatching(st);
+
+        return;
+      }
+
+      var isShown = !isHidden(frame);
+
+      if (isShown === st.isShown) return;
+
+      st.isShown = isShown;
+
+      if (isShown) opened(page, st);
+    });
+    st.frameObserver.observe(frame, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  function stopWatching(st) {
+    st.observer.disconnect();
+    st.frameObserver.disconnect();
+  }
+
+  // The plugin looks at the language and the save each time the Codex opens, so it is told.
+  function opened(page, st) {
+    send('open');
+    pass(page, st);
   }
 
   // Every setting is off: put the page back the way the game draws it and forget it.
   function restore(page, st) {
-    if (st.observer) st.observer.disconnect();
+    stopWatching(st);
 
     if (st.root && st.root.isConnected && st.setup) {
       st.namesFor = null;
@@ -306,8 +340,7 @@
     page.__slck = null;
   }
 
-  // Asked at every check. A closed Codex costs one style read; an open one whose drawing still matches costs a few
-  // comparisons and no search.
+  // Asked once for each Codex page the game loads, and again when the plugin sends something.
   function check(page, frame) {
     var st = page.__slck;
 
@@ -317,12 +350,18 @@
       return true;
     }
 
-    if (frame.style.display === 'none') return true;
+    if (st) {
+      if (st.isShown) pass(page, st);
 
-    if (!st) st = page.__slck = { detailFor: undefined };
+      return true;
+    }
 
-    pass(page, st);
-    observe(page, st);
+    st = { detailFor: undefined, isShown: !isHidden(frame) };
+    watchPage(page, frame, st);
+    watchFrame(page, frame, st);
+    page.__slck = st;
+
+    if (st.isShown) opened(page, st);
 
     return true;
   }
@@ -362,6 +401,6 @@
 
   (window.ExiledToolkitReady = window.ExiledToolkitReady || []).push(function (toolkit) {
     etk = toolkit;
-    watch = etk.watchPages(CODEX_PAGE, check, { everyCheck: true });
+    watch = etk.watchPages(CODEX_PAGE, check);
   });
 })();

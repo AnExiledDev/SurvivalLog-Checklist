@@ -3,8 +3,10 @@ using BepInEx.Unity.IL2CPP;
 using Checklist.Adapters;
 using Checklist.Core;
 using ExiledToolkit;
+using ExiledToolkit.Game;
 using ExiledToolkit.Kit;
 using ExiledToolkit.Web;
+using HarmonyLib;
 
 namespace Checklist;
 
@@ -13,7 +15,7 @@ namespace Checklist;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.checklist";
-    private const string Version = "0.1.4";
+    private const string Version = "0.1.5";
     private const string Section = "Codex";
 
     /// <summary>Lines add up over many sessions, so past 1 MB the file is moved aside and started again.</summary>
@@ -38,6 +40,7 @@ public sealed class Plugin : BasePlugin
         var page = new WebPage(typeof(Plugin).Assembly, "Checklist.page.js", "window.__slchecklist", PageCommand.Prefix + "noscript", log.Write);
         var session = new ChecklistSession(page, PageInbox.Listen(PageCommand.Prefix), log.Write);
 
+        TableHooks.Apply(new PatchKit(new Harmony(Guid), log.Write), session.GameChanged);
         LiveSettings.Watch(() => session.Use(new Settings(showNames.Value, showIcons.Value, showHowTo.Value)), showNames, showIcons, showHowTo);
 
         ChecklistTicker.Session = session;

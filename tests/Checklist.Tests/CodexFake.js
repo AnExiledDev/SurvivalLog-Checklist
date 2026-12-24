@@ -77,6 +77,13 @@ MutationObserver.prototype.takeRecords = function () {
   return records;
 };
 
+// Shows or hides a frame the way the game does, by its style, and lets the page react.
+function show(frame, isShown) {
+  frame.style.display = isShown ? '' : 'none';
+  report({ type: 'attributes', target: frame, attributeName: 'style' });
+  settle();
+}
+
 function isInside(node, ancestor) {
   for (var at = node; at; at = at.parentNode) {
     if (at === ancestor) return true;

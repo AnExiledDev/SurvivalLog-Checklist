@@ -18,7 +18,6 @@ namespace Checklist.Adapters;
 /// </summary>
 internal sealed class ChecklistSession
 {
-    private const double CheckSeconds = 2;
     private const double SetupRetrySeconds = 0.5;
     private const double SliceMilliseconds = 2;
     private const int MaxReportedFailures = 10;
@@ -27,6 +26,7 @@ internal sealed class ChecklistSession
     private readonly PageMailbox _messages;
     private readonly Action<string> _log;
     private readonly GuideState _guide = new();
+    private readonly CheckGate _check = new();
     private readonly Stopwatch _slice = new();
     private readonly Func<bool> _isSliceSpent;
     private readonly HashSet<string> _reportedFailures = new();
@@ -35,7 +35,6 @@ internal sealed class ChecklistSession
     private bool _hasPageBeenTold;
     private bool _isSetupDue;
     private double _nextSetupAt;
-    private double _nextCheckAt;
     private string _language = "";
     private bool _isChinese;
 
@@ -61,7 +60,11 @@ internal sealed class ChecklistSession
     {
         _settings = settings;
         _isSetupDue = settings.IsAnyOn || _hasPageBeenTold;
+        _check.Wake();
     }
+
+    /// <summary>The game loaded its tables or switched language. Safe from any thread.</summary>
+    public void GameChanged() => _check.Wake();
 
     public void Update()
     {
@@ -75,11 +78,7 @@ internal sealed class ChecklistSession
         {
             _page.KeepInstalled(now);
 
-            if (now >= _nextCheckAt)
-            {
-                _nextCheckAt = now + CheckSeconds;
-                Check();
-            }
+            if (_check.IsDue(now) && Check()) _check.Answered();
 
             AdvanceBuild();
         }
@@ -100,6 +99,10 @@ internal sealed class ChecklistSession
     {
         switch (command)
         {
+            case PageCommand.Opened:
+                _check.Wake();
+
+                break;
             case PageCommand.Need need:
                 if (!_settings.NeedsGuide) break;
 
@@ -130,11 +133,12 @@ internal sealed class ChecklistSession
     }
 
     /// <summary>
-    /// Every couple of seconds: a language switch resends the words, and tables the game loaded afresh, a new language,
-    /// a new text map or a switch between Autumn and Winter saves start the guide again. Nothing is built until the
-    /// language's text map is loaded. Read here, not every frame: the language comes back as a new string each time.
+    /// Runs when the game loads its tables or switches language, when a setting changes and when the Codex opens (a save
+    /// of another season may be loaded by then). A language switch resends the words, and tables the game loaded afresh,
+    /// a new language, a new text map or a switch between Autumn and Winter saves start the guide again. False when the
+    /// game is not ready or a guide is still being built, so the answer has to wait.
     /// </summary>
-    private void Check()
+    private bool Check()
     {
         var language = GameLanguage.Key();
 
@@ -145,17 +149,20 @@ internal sealed class ChecklistSession
             _isSetupDue = true;
         }
 
-        if (!_settings.NeedsGuide || _copy != null || _writing != null) return;
+        if (language.Length == 0) return false;
+        if (!_settings.NeedsGuide) return true;
+        if (_copy != null || _writing != null) return false;
 
         var config = GameSingleton.Existing<ConfigManager>();
 
-        if (config == null || !TableCopy.IsLoaded(config)) return;
+        if (config == null || !TableCopy.IsLoaded(config)) return false;
 
         var tables = config._Config_Item_Dict.Pointer;
         var map = TableCopy.LanguageMap(config, _isChinese);
         var isWinter = GameKey.IsCurrentWinterSave;
 
-        if (map == IntPtr.Zero || (tables == _tablesBuilt && language == _languageBuilt && map == _mapBuilt && isWinter == _isWinterBuilt)) return;
+        if (map == IntPtr.Zero) return false;
+        if (tables == _tablesBuilt && language == _languageBuilt && map == _mapBuilt && isWinter == _isWinterBuilt) return true;
 
         _tablesBuilt = tables;
         _languageBuilt = language;
@@ -165,6 +172,8 @@ internal sealed class ChecklistSession
         _copy = new SlicedJob(TableCopy.Steps(config, _copying, _isChinese));
         _writingStamp = _guide.Begin();
         _isSetupDue = true;
+
+        return true;
     }
 
     private void AdvanceBuild()
@@ -193,10 +202,11 @@ internal sealed class ChecklistSession
         catch (Exception ex)
         {
             // Each table is copied before it is read, so this should not happen any more. It stays in case a table still changes.
-            // Forget what was built so the next check starts over.
+            // Forget what was built and check again, which starts over.
             _copy = null;
             _copying = null;
             _tablesBuilt = IntPtr.Zero;
+            _check.Wake();
             Report("could not read the game's tables, trying again: " + ex.Message);
 
             return;

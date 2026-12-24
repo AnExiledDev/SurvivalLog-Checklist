@@ -21,7 +21,7 @@ public class PlumbingTests
     [InlineData("slmod|checklist|need|-1|1")]
     [InlineData("slmod|checklist|need|1")]
     [InlineData("slmod|checklist|need|a|1")]
-    [InlineData("slmod|checklist|open")]
+    [InlineData("slmod|checklist|open|1")]
     [InlineData("slmod|other|need|0|1")]
     [InlineData(null)]
     public void Anything_else_is_unknown(string? message)
@@ -41,6 +41,12 @@ public class PlumbingTests
     public void The_page_saying_it_has_no_script_is_its_own_message()
     {
         Assert.IsType<PageCommand.NoScript>(PageCommand.Parse("slmod|checklist|noscript"));
+    }
+
+    [Fact]
+    public void The_page_says_when_the_codex_opens()
+    {
+        Assert.IsType<PageCommand.Opened>(PageCommand.Parse("slmod|checklist|open"));
     }
 
     [Fact]
