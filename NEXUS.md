@@ -49,7 +49,7 @@ Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanes
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.3.25706. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Checklist does not load without it.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 or newer. The list of how to get an entry then ends with an Open in Field Guide link to its page.[/*]
@@ -125,7 +125,7 @@ Checklist 不会往存档里添加任何内容，也不会修改游戏文件，�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.3.25706。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它，Checklist 不会加载。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/94]Field Guide[/url] 0.3.0 或更新版本。获取方式列表的最后会多一个「在野外指南中打开」链接，打开该条目的页面。[/*]

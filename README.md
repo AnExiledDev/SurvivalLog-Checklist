@@ -42,7 +42,7 @@ Checklist adds nothing to your save and does not edit game files. You can remove
 
 ## Requirements
 
-- Survival Log 1.2.24806. Built for this version. A game update can break it until the mod is updated.
+- Survival Log 1.3.25706. Built for this version. A game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://www.nexusmods.com/survivallog/mods/61) 0.19.0 or newer. Checklist does not load without it.
 - Optional: [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer, for the `Open in Field Guide` link.
