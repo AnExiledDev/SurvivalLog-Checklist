@@ -10,7 +10,7 @@ All three parts are on when you install it. Turn off any you don't want under **
 - **Icons instead of silhouettes** (`ShowLockedIcons`): every locked entry shows its real icon. Locked icons are grey and dimmed, so you can still tell them from the ones you have.
 - **How to get it** (`ShowHowToGet`): click a locked entry and a list under the game's hint says how to get it. With [Field Guide](https://github.com/AnExiledDev/SurvivalLog-FieldGuide) 0.3.0 or newer installed, the list ends with an `Open in Field Guide` link to the entry's page.
 - **Read from your game**: the list is put together from the game's data while the game runs, so it matches the version you play.
-- **Six languages**: English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+- **Seven languages**: English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations and need Exiled's Toolkit 0.47.0 or later (0.53.1 for Spanish). The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 - **Keep only what you want**: each part has its own setting. Changes apply at once, and turning them all off puts the Codex back exactly as it was.
 
 ## Which tabs are covered
@@ -61,7 +61,7 @@ Delete `Checklist.dll` from the `BepInEx\plugins` folder. For a clean slate, als
 
 ## Troubleshooting
 
-Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.6 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
+Check `BepInEx\LogOutput.log` for `===== Checklist 0.1.7 started`. The same lines are in `BepInEx\checklist.log`, which survives restarts.
 
 If the Codex looks the same as before, make sure at least one of the three settings is `true`. If icons show but names or the list do not, look for `the guide is ready` in the log. Names and the list are put together a few seconds after the game loads.
 
